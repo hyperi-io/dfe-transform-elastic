@@ -42,15 +42,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("aws.bedrock_agentcore.memory.event_timestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.bedrock_agentcore.memory.event_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "aws.bedrock_agentcore.memory.event_timestamp",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();

@@ -277,7 +277,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("_temp.time") && event.has_value("event.timezone") };
     if _cond {
         if let Some(date_str) = event.get_as_string("_temp.time") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "_temp.time",
                 &date_str,
                 &[
                     "yyyy-MM-dd HH:mm:ss",
@@ -287,22 +288,16 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 event.get_str("event.timezone"),
                 None,
-            ) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "_temp.time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
     let _cond = { event.has_value("_temp.time") && !event.has_value("event.timezone") };
     if _cond {
         if let Some(date_str) = event.get_as_string("_temp.time") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "_temp.time",
                 &date_str,
                 &[
                     "yyyy-MM-dd HH:mm:ss",
@@ -312,15 +307,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 None,
                 None,
-            ) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "_temp.time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -349,20 +337,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("fortinet.firewall.eventtime") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "fortinet.firewall.eventtime",
                 &date_str,
                 &["UNIX_MS"],
                 event.get_str("event.timezone"),
                 None,
-            ) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "fortinet.firewall.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("event.start", parsed)?;
         }
     }
 
@@ -375,15 +357,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("fortinet.firewall.eventtime") {
-            match parse_date_out(&date_str, &["UNIX"], event.get_str("event.timezone"), None) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "fortinet.firewall.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "fortinet.firewall.eventtime",
+                &date_str,
+                &["UNIX"],
+                event.get_str("event.timezone"),
+                None,
+            )?;
+            event.set("event.start", parsed)?;
         }
     }
 
@@ -396,15 +377,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("fortinet.firewall.eventtime") {
-            match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "fortinet.firewall.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "fortinet.firewall.eventtime",
+                &date_str,
+                &["UNIX_MS"],
+                None,
+                None,
+            )?;
+            event.set("event.start", parsed)?;
         }
     }
 
@@ -417,15 +397,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     };
     if _cond {
         if let Some(date_str) = event.get_as_string("fortinet.firewall.eventtime") {
-            match parse_date_out(&date_str, &["UNIX"], None, None) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "fortinet.firewall.eventtime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "fortinet.firewall.eventtime",
+                &date_str,
+                &["UNIX"],
+                None,
+                None,
+            )?;
+            event.set("event.start", parsed)?;
         }
     }
 

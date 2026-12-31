@@ -226,7 +226,8 @@ impl Transform for Default {
             let _cond = { event.has_value("_temp_.raw_date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_temp_.raw_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_temp_.raw_date",
                         &date_str,
                         &[
                             "MMM d yyyy HH:mm:ss.SSS",
@@ -235,15 +236,8 @@ impl Transform for Default {
                         ],
                         event.get_str("_conf.tz_offset"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_temp_.raw_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

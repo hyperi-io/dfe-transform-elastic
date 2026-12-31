@@ -79,19 +79,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("beyondtrust_epm.audit.agentDataAuditing.newTimestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "beyondtrust_epm.audit.agentDataAuditing.newTimestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_epm.audit.agentDataAuditing.newTimestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_epm.audit.agentDataAuditing.newTimestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "beyondtrust_epm.audit.agentDataAuditing.newTimestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -140,19 +138,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("beyondtrust_epm.audit.agentDataAuditing.oldTimestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "beyondtrust_epm.audit.agentDataAuditing.oldTimestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_epm.audit.agentDataAuditing.oldTimestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_epm.audit.agentDataAuditing.oldTimestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "beyondtrust_epm.audit.agentDataAuditing.oldTimestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1162,15 +1158,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("beyondtrust_epm.audit.created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("beyondtrust_epm.audit.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_epm.audit.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_epm.audit.created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("beyondtrust_epm.audit.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -2421,16 +2416,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("beyondtrust_epm.audit.userDataAuditing.deletedAt")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("beyondtrust_epm.audit.userDataAuditing.deletedAt", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_epm.audit.userDataAuditing.deletedAt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_epm.audit.userDataAuditing.deletedAt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("beyondtrust_epm.audit.userDataAuditing.deletedAt", parsed)?;
                     }
                     Ok(())
                 })() {

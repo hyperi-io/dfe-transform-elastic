@@ -18,14 +18,21 @@ impl Transform for Default {
         let outcome = (|event: &mut dfe_runtime::Event| -> Result<TransformResult> {
             {
                 let mut ran_to_end = false;
-                let outcome = steps_3(event, &mut ran_to_end)?;
+                let outcome = steps_1(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
             }
             {
                 let mut ran_to_end = false;
-                let outcome = steps_4(event, &mut ran_to_end)?;
+                let outcome = steps_2(event, &mut ran_to_end)?;
+                if !ran_to_end {
+                    return Ok(outcome);
+                }
+            }
+            {
+                let mut ran_to_end = false;
+                let outcome = steps_3(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
@@ -79,3118 +86,6 @@ impl Transform for Default {
 // `terminate` leaves `ran_to_end` false, and its caller returns the outcome.
 
 fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.account_disabled") {
-            if let Some(val) = event.get("axonius.identity.account_disabled") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.account_disabled".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.account_disabled", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_account_disabled_to_boolean",
-        )?;
-        event.remove("axonius.identity.account_disabled");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 1 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        // The pipeline's script, run by the runtime's equivalent
-        painless_exec_plan(
-            event,
-            compiled_painless!(
-                "006e09306a16955e39ef85a98ebcc9c9edbc51a826e36678c65ece0f53b2cedb",
-                r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
-            ),
-        )?;
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "script")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "script_process_associated_entities",
-        )?;
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    if let Some(v) = event
-        .get("axonius.identity.aws_iam_identity_type")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("cloud.service.name", v)?;
-    }
-    if let Some(v) = event
-        .get("axonius.identity.azure_account_id")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("cloud.account.id", v)?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.breaches_data")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "dcaba314277f19ce2a5cb9a2169c58ce7b72a9c89facb866fe4f9b2b431272d3",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"boolFields\":[\"is_fabricated\",\"is_retired\",\"is_sensitive\",\"is_spam_list\",\"is_verified\"],\"dateFields\":[\"added_date\",\"breach_date\",\"modified_date\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_process_breaches_data",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    if let Some(v) = event
-        .get("axonius.identity.cloud_provider")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("cloud.provider", v)?;
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.distinct_associated_devices_count") {
-            if let Some(val) = event.get("axonius.identity.distinct_associated_devices_count") {
-                let converted =
-                    convert_value(val, "long").map_err(|message| TransformError::ParseError {
-                        path: "axonius.identity.distinct_associated_devices_count".into(),
-                        message,
-                    })?;
-                event.set(
-                    "axonius.identity.distinct_associated_devices_count",
-                    converted,
-                )?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_distinct_associated_devices_count_to_long",
-        )?;
-        event.remove("axonius.identity.distinct_associated_devices_count");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_activity.is_deleted") {
-            if let Some(val) = event.get("axonius.identity.email_activity.is_deleted") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.email_activity.is_deleted".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.email_activity.is_deleted", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_activity_is_deleted_to_boolean",
-        )?;
-        event.remove("axonius.identity.email_activity.is_deleted");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_activity.read_count") {
-            if let Some(val) = event.get("axonius.identity.email_activity.read_count") {
-                let converted =
-                    convert_value(val, "long").map_err(|message| TransformError::ParseError {
-                        path: "axonius.identity.email_activity.read_count".into(),
-                        message,
-                    })?;
-                event.set("axonius.identity.email_activity.read_count", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_activity_read_count_to_long",
-        )?;
-        event.remove("axonius.identity.email_activity.read_count");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_activity.receive_count") {
-            if let Some(val) = event.get("axonius.identity.email_activity.receive_count") {
-                let converted =
-                    convert_value(val, "long").map_err(|message| TransformError::ParseError {
-                        path: "axonius.identity.email_activity.receive_count".into(),
-                        message,
-                    })?;
-                event.set("axonius.identity.email_activity.receive_count", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_activity_receive_count_to_long",
-        )?;
-        event.remove("axonius.identity.email_activity.receive_count");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.email_activity.report_date")
-            && event.get_str("axonius.identity.email_activity.report_date") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("axonius.identity.email_activity.report_date")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("axonius.identity.email_activity.report_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.email_activity.report_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_email_activity_report_date",
-            )?;
-            event.remove("axonius.identity.email_activity.report_date");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.user_pass_last_used")
-            && event.get_str("axonius.identity.user_pass_last_used") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.user_pass_last_used") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.user_pass_last_used", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.user_pass_last_used".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_user_pass_last_used",
-            )?;
-            event.remove("axonius.identity.user_pass_last_used");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_activity.report_period") {
-            if let Some(val) = event.get("axonius.identity.email_activity.report_period") {
-                let converted =
-                    convert_value(val, "long").map_err(|message| TransformError::ParseError {
-                        path: "axonius.identity.email_activity.report_period".into(),
-                        message,
-                    })?;
-                event.set("axonius.identity.email_activity.report_period", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_activity_report_period_to_long",
-        )?;
-        event.remove("axonius.identity.email_activity.report_period");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_activity.send_count") {
-            if let Some(val) = event.get("axonius.identity.email_activity.send_count") {
-                let converted =
-                    convert_value(val, "long").map_err(|message| TransformError::ParseError {
-                        path: "axonius.identity.email_activity.send_count".into(),
-                        message,
-                    })?;
-                event.set("axonius.identity.email_activity.send_count", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_activity_send_count_to_long",
-        )?;
-        event.remove("axonius.identity.email_activity.send_count");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_notification.alternative_host_reminder") {
-            if let Some(val) =
-                event.get("axonius.identity.email_notification.alternative_host_reminder")
-            {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.email_notification.alternative_host_reminder"
-                            .into(),
-                        message,
-                    }
-                })?;
-                event.set(
-                    "axonius.identity.email_notification.alternative_host_reminder",
-                    converted,
-                )?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_notification_alternative_host_reminder_to_boolean",
-        )?;
-        event.remove("axonius.identity.email_notification.alternative_host_reminder");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_notification.cancel_meeting_reminder") {
-            if let Some(val) =
-                event.get("axonius.identity.email_notification.cancel_meeting_reminder")
-            {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.email_notification.cancel_meeting_reminder".into(),
-                        message,
-                    }
-                })?;
-                event.set(
-                    "axonius.identity.email_notification.cancel_meeting_reminder",
-                    converted,
-                )?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_notification_cancel_meeting_reminder_to_boolean",
-        )?;
-        event.remove("axonius.identity.email_notification.cancel_meeting_reminder");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.email_notification.jbh_reminder") {
-            if let Some(val) = event.get("axonius.identity.email_notification.jbh_reminder") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.email_notification.jbh_reminder".into(),
-                        message,
-                    }
-                })?;
-                event.set(
-                    "axonius.identity.email_notification.jbh_reminder",
-                    converted,
-                )?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_email_notification_jbh_reminder_to_boolean",
-        )?;
-        event.remove("axonius.identity.email_notification.jbh_reminder");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.feature") };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "11aa8d8455dd0d7d710dac881821b4a4a33442f4f51f1df79f2dc8cdde78d604",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"boolFields\":[\"cn_meeting\",\"in_meeting\",\"large_meeting\",\"webinar\",\"zoom_phone\"],\"longFields\":[\"meeting_capacity\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_convert_feature_fields",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.first_name") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.first_name")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = {
-        event.has_value("axonius.identity.hire_date")
-            && event.get_str("axonius.identity.hire_date") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.hire_date") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.hire_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.hire_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_hire_date")?;
-            event.remove("axonius.identity.hire_date");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.in_meeting") };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "93211c26d8f42c73d849e588b2c9dc37217997309043cd8a4ad5d3f4d5035a06",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"fields\":[\"allow_live_streaming\",\"annotation\",\"attendee_on_hold\",\"auto_saving_chat\",\"breakout_room\",\"chat\",\"closed_caption\",\"co_host\",\"e2e_encryption\",\"entry_exit_chime\",\"far_end_camera_control\",\"feedback\",\"group_hd\",\"non_verbal_feedback\",\"polling\",\"private_chat\",\"record_play_voice\",\"remote_control\",\"remote_support\",\"share_dual_camera\",\"show_meeting_control_toolbar\",\"virtual_background\",\"waiting_room\",\"workplace_by_facebook\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_convert_in_meeting_booleans",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = { event.has_value("axonius.identity") };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "1e8faaa8c7e1dad0af4a5f7e8a5011f2bf1c76f5c8d4654e7f80f1911044d2cc",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"fields\":[\"internal_is_admin\",\"is_active\",\"is_delegated_admin\",\"is_from_sso_provider\",\"is_latest_last_seen\",\"is_managed_by_application\",\"is_mfa_enforced\",\"is_mfa_enrolled\",\"is_non_editable\",\"is_paid\",\"is_permission_adapter\",\"is_saas_user\",\"is_user_active\",\"is_user_deleted\",\"is_user_external\",\"is_user_inactive\",\"is_user_suspended\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_convert_identity_top_level_booleans",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.last_login_attempt")
-            && event.get_str("axonius.identity.last_login_attempt") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.last_login_attempt") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.last_login_attempt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.last_login_attempt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_last_login_attempt",
-            )?;
-            event.remove("axonius.identity.last_login_attempt");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.last_logon")
-            && event.get_str("axonius.identity.last_logon") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.last_logon") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.last_logon", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.last_logon".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_last_logon")?;
-            event.remove("axonius.identity.last_logon");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.last_name") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.last_name")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = {
-        event.has_value("axonius.identity.last_password_change")
-            && event.get_str("axonius.identity.last_password_change") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.last_password_change") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.last_password_change", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.last_password_change".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_last_password_change",
-            )?;
-            event.remove("axonius.identity.last_password_change");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.last_seen")
-            && event.get_str("axonius.identity.last_seen") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.last_seen") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.last_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.last_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_last_seen")?;
-            event.remove("axonius.identity.last_seen");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    if let Some(v) = event
-        .get("axonius.identity.mail")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("user.email", v)?;
-    }
-    let _cond = {
-        event.has_value("user.email")
-            && event.get("user.email").is_some_and(|v| match v {
-                serde_json::Value::Array(a) => a.iter().any(|x| x.as_str() == Some("@")),
-                serde_json::Value::String(s) => s.contains("@"),
-                _ => false,
-            })
-    };
-    if _cond {
-        if let Some(input) = event.get_string("user.email") {
-            if !cached_dissect!("%{}@%{user.domain}", "").extract_into(&input, event)? {
-                return Err(TransformError::ParseError {
-                    path: "user.email".into(),
-                    message: "dissect pattern did not match".into(),
-                });
-            }
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.mail") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.mail")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = { event.has_value("axonius.identity.manager_id") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.manager_id")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = {
-        event.has_value("axonius.identity.max_added_date")
-            && event.get_str("axonius.identity.max_added_date") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.max_added_date") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.max_added_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.max_added_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_max_added_date")?;
-            event.remove("axonius.identity.max_added_date");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.max_breach_date")
-            && event.get_str("axonius.identity.max_breach_date") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.max_breach_date") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.max_breach_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.max_breach_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_max_breach_date")?;
-            event.remove("axonius.identity.max_breach_date");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.max_modified_date")
-            && event.get_str("axonius.identity.max_modified_date") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.max_modified_date") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.max_modified_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.max_modified_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_max_modified_date")?;
-            event.remove("axonius.identity.max_modified_date");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.nested_grants_managers_last_updated")
-            && event.get_str("axonius.identity.nested_grants_managers_last_updated") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("axonius.identity.nested_grants_managers_last_updated")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set(
-                        "axonius.identity.nested_grants_managers_last_updated",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.nested_grants_managers_last_updated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_nested_grants_managers_last_updated",
-            )?;
-            event.remove("axonius.identity.nested_grants_managers_last_updated");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.nested_managers")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.nested_managers", |event| {
-            event.append_unique(
-                "related.user",
-                json!(
-                    event
-                        .get("_ingest._value.value")
-                        .map_or_else(String::new, template_to_string)
-                ),
-            )?;
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.nested_permissions")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.nested_permissions", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.has_administrative_permissions") {
-                    if let Some(val) = event.get("_ingest._value.has_administrative_permissions") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.has_administrative_permissions".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.has_administrative_permissions", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_nested_permissions_has_administrative_permissions_to_boolean",
-                )?;
-                event.remove("_ingest._value.has_administrative_permissions");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.nested_permissions")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.nested_permissions", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.is_admin") {
-                    if let Some(val) = event.get("_ingest._value.is_admin") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.is_admin".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.is_admin", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_nested_permissions_is_admin_to_boolean",
-                )?;
-                event.remove("_ingest._value.is_admin");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.oracle_cloud_cis_incompliant")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(
-            event,
-            "axonius.identity.oracle_cloud_cis_incompliant",
-            |event| {
-                if event.has_value("_ingest._value.rule_section") {
-                    if let Some(val) = event.get("_ingest._value.rule_section") {
-                        let converted = convert_value(val, "string").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.rule_section".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.rule_section", converted)?;
-                    }
-                }
-                Ok(())
-            },
-        )?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.oracle_cloud_cis_incompliant")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(
-            event,
-            "axonius.identity.oracle_cloud_cis_incompliant",
-            |event| {
-                // on_failure: 2 handler(s)
-                if let Err(err) = (|| -> Result<()> {
-                    if event.has_value("_ingest._value.rule_cis_version") {
-                        if let Some(val) = event.get("_ingest._value.rule_cis_version") {
-                            let converted = convert_value(val, "float").map_err(|message| {
-                                TransformError::ParseError {
-                                    path: "_ingest._value.rule_cis_version".into(),
-                                    message,
-                                }
-                            })?;
-                            event.set("_ingest._value.rule_cis_version", converted)?;
-                        }
-                    }
-                    Ok(())
-                })() {
-                    event.set("_ingest.on_failure_message", err.to_string())?;
-                    event.set("_ingest.on_failure_processor_type", "convert")?;
-                    event.set(
-                        "_ingest.on_failure_processor_tag",
-                        "convert_oracle_cloud_cis_incompliant_rule_cis_version_to_float",
-                    )?;
-                    event.remove("_ingest._value.rule_cis_version");
-                    event.append(
-                        "error.message",
-                        json!(format!(
-                            "Processor {} with tag {} in pipeline {} failed with message: {}",
-                            event
-                                .get("_ingest.on_failure_processor_type")
-                                .map_or_else(String::new, template_to_string),
-                            event
-                                .get("_ingest.on_failure_processor_tag")
-                                .map_or_else(String::new, template_to_string),
-                            event
-                                .get("_ingest.on_failure_pipeline")
-                                .map_or_else(String::new, template_to_string),
-                            event
-                                .get("_ingest.on_failure_message")
-                                .map_or_else(String::new, template_to_string)
-                        )),
-                    )?;
-                    event.remove("_ingest.on_failure_message");
-                    event.remove("_ingest.on_failure_processor_type");
-                    event.remove("_ingest.on_failure_processor_tag");
-                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                        event.remove("_ingest");
-                    }
-                }
-                Ok(())
-            },
-        )?;
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.password_never_expires") {
-            if let Some(val) = event.get("axonius.identity.password_never_expires") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.password_never_expires".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.password_never_expires", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_password_never_expires_to_boolean",
-        )?;
-        event.remove("axonius.identity.password_never_expires");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.password_not_required") {
-            if let Some(val) = event.get("axonius.identity.password_not_required") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.password_not_required".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.password_not_required", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_password_not_required_to_boolean",
-        )?;
-        event.remove("axonius.identity.password_not_required");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    if event.has_value("axonius.identity.pmi") {
-        if let Some(val) = event.get("axonius.identity.pmi") {
-            let converted =
-                convert_value(val, "string").map_err(|message| TransformError::ParseError {
-                    path: "axonius.identity.pmi".into(),
-                    message,
-                })?;
-            event.set("axonius.identity.pmi", converted)?;
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.recording") };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "33a62b6a59917cc495fb67627e3cbc9222c350d934727524adc09ab477abbfc3",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"fields\":[\"auto_delete_cmr\",\"auto_delete_cmr_days\",\"auto_recording\",\"cloud_recording\",\"host_pause_stop_recording\",\"local_recording\",\"record_audio_file\",\"record_gallery_view\",\"record_speaker_view\",\"recording_audio_transcript\",\"save_chat_text\",\"show_timestamp\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_convert_recording_booleans",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.recovery_question_set") {
-            if let Some(val) = event.get("axonius.identity.recovery_question_set") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.recovery_question_set".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.recovery_question_set", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_recovery_question_set_to_boolean",
-        )?;
-        event.remove("axonius.identity.recovery_question_set");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.schedule_meeting") };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "fdc3b65b5ee125beefacfa3645d3828b8c1c67226a3434d13fe2400c060d99bd",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"fields\":[\"force_pmi_jbh_password\",\"host_video\",\"join_before_host\",\"participants_video\",\"pstn_password_protected\",\"require_password_for_instant_meetings\",\"require_password_for_pmi_meetings\",\"require_password_for_scheduled_meetings\",\"require_password_for_scheduling_new_meetings\",\"use_pmi_for_instant_meetings\",\"use_pmi_for_scheduled_meetings\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_convert_schedule_meeting_booleans",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.snow_full_name") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.snow_full_name")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = {
-        event.has_value("axonius.identity.status_changed")
-            && event.get_str("axonius.identity.status_changed") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.status_changed") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.status_changed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.status_changed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_status_changed")?;
-            event.remove("axonius.identity.status_changed");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.telephony.show_international_numbers_link") {
-            if let Some(val) =
-                event.get("axonius.identity.telephony.show_international_numbers_link")
-            {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.telephony.show_international_numbers_link".into(),
-                        message,
-                    }
-                })?;
-                event.set(
-                    "axonius.identity.telephony.show_international_numbers_link",
-                    converted,
-                )?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_telephony_show_international_numbers_link_to_boolean",
-        )?;
-        event.remove("axonius.identity.telephony.show_international_numbers_link");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.telephony.third_party_audio") {
-            if let Some(val) = event.get("axonius.identity.telephony.third_party_audio") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.telephony.third_party_audio".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.telephony.third_party_audio", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_telephony_third_party_audio_to_boolean",
-        )?;
-        event.remove("axonius.identity.telephony.third_party_audio");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.tsp.call_out") {
-            if let Some(val) = event.get("axonius.identity.tsp.call_out") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.tsp.call_out".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.tsp.call_out", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_tsp_call_out_to_boolean",
-        )?;
-        event.remove("axonius.identity.tsp.call_out");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.tsp.show_international_numbers_link") {
-            if let Some(val) = event.get("axonius.identity.tsp.show_international_numbers_link") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.tsp.show_international_numbers_link".into(),
-                        message,
-                    }
-                })?;
-                event.set(
-                    "axonius.identity.tsp.show_international_numbers_link",
-                    converted,
-                )?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_tsp_show_international_numbers_link_to_boolean",
-        )?;
-        event.remove("axonius.identity.tsp.show_international_numbers_link");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.u_vip") {
-            if let Some(val) = event.get("axonius.identity.u_vip") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.u_vip".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.u_vip", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_u_vip_to_boolean",
-        )?;
-        event.remove("axonius.identity.u_vip");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.updated_on")
-            && event.get_str("axonius.identity.updated_on") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.updated_on") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.updated_on", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.updated_on".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_updated_on")?;
-            event.remove("axonius.identity.updated_on");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_apps")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        // on_failure: 1 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            // The pipeline's script, run by the runtime's equivalent
-            painless_exec_plan_params(
-                event,
-                compiled_painless!(
-                    "437876d949624956a7aee880cf9e324a88765e670b3e955d8be93f5d407ead76",
-                    r#"{"params":null,"known":[]}"#
-                ),
-                cached_params!(
-                    "{\"fields\":[\"active_from_direct_adapter\",\"is_from_direct_adapter\",\"is_managed\",\"is_saas_application\",\"is_unmanaged_extension\",\"is_user_deleted\",\"is_user_external\",\"is_user_paid\",\"is_user_suspended\"]}"
-                ),
-            )?;
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "script")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "script_convert_user_apps_booleans",
-            )?;
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_apps")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("axonius.identity.user_apps").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_access") {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                    "yyyy-MM-dd",
-                                    "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.last_access", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_access".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_user_apps_last_access",
-                        )?;
-                        event.remove("_ingest._value.last_access");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "axonius.identity.user_apps",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event.has_value("axonius.identity.user_created")
-            && event.get_str("axonius.identity.user_created") != Some("")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("axonius.identity.user_created") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                        "yyyy-MM-dd",
-                        "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.user_created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.user_created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_user_created")?;
-            event.remove("axonius.identity.user_created");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-    if let Some(v) = event
-        .get("axonius.identity.user_created")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("event.created", v)?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_factors")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("axonius.identity.user_factors").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                    "yyyy-MM-dd",
-                                    "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_user_factors_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "axonius.identity.user_factors",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_factors")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.user_factors", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.is_enabled") {
-                    if let Some(val) = event.get("_ingest._value.is_enabled") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.is_enabled".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.is_enabled", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_user_factors_is_enabled_to_boolean",
-                )?;
-                event.remove("_ingest._value.is_enabled");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_factors")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("axonius.identity.user_factors").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                    "yyyy-MM-dd",
-                                    "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_updated".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_user_factors_last_updated",
-                        )?;
-                        event.remove("_ingest._value.last_updated");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "axonius.identity.user_factors",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
-    }
-    if let Some(v) = event
-        .get("axonius.identity.user_full_name")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("user.full_name", v)?;
-    }
-    let _cond = { event.has_value("axonius.identity.user_full_name") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.user_full_name")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.user_is_password_enabled") {
-            if let Some(val) = event.get("axonius.identity.user_is_password_enabled") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.user_is_password_enabled".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.user_is_password_enabled", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_user_is_password_enabled_to_boolean",
-        )?;
-        event.remove("axonius.identity.user_is_password_enabled");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    let _cond = { event.has_value("axonius.identity.user_manager") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.user_manager")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = { event.has_value("axonius.identity.user_manager_mail") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.user_manager_mail")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_permissions")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.user_permissions", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.is_admin") {
-                    if let Some(val) = event.get("_ingest._value.is_admin") {
-                        let converted = convert_value(val, "boolean").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.is_admin".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.is_admin", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_user_permissions_is_admin_to_boolean",
-                )?;
-                event.remove("_ingest._value.is_admin");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.user_related_resources")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.user_related_resources", |event| {
-            // on_failure: 2 handler(s)
-            if let Err(err) = (|| -> Result<()> {
-                if event.has_value("_ingest._value.id") {
-                    if let Some(val) = event.get("_ingest._value.id") {
-                        let converted = convert_value(val, "string").map_err(|message| {
-                            TransformError::ParseError {
-                                path: "_ingest._value.id".into(),
-                                message,
-                            }
-                        })?;
-                        event.set("_ingest._value.id", converted)?;
-                    }
-                }
-                Ok(())
-            })() {
-                event.set("_ingest.on_failure_message", err.to_string())?;
-                event.set("_ingest.on_failure_processor_type", "convert")?;
-                event.set(
-                    "_ingest.on_failure_processor_tag",
-                    "convert_user_related_resources_id_into_keyword",
-                )?;
-                event.remove("_ingest._value.id");
-                event.append(
-                    "error.message",
-                    json!(format!(
-                        "Processor {} with tag {} in pipeline {} failed with message: {}",
-                        event
-                            .get("_ingest.on_failure_processor_type")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_processor_tag")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_pipeline")
-                            .map_or_else(String::new, template_to_string),
-                        event
-                            .get("_ingest.on_failure_message")
-                            .map_or_else(String::new, template_to_string)
-                    )),
-                )?;
-                event.remove("_ingest.on_failure_message");
-                event.remove("_ingest.on_failure_processor_type");
-                event.remove("_ingest.on_failure_processor_tag");
-                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                    event.remove("_ingest");
-                }
-            }
-            Ok(())
-        })?;
-    }
-    if let Some(v) = event
-        .get("axonius.identity.username")
-        .filter(|v| !painless_is_empty_value(v))
-        .cloned()
-    {
-        event.set("user.name", v)?;
-    }
-    let _cond = { event.has_value("axonius.identity.username") };
-    if _cond {
-        event.append_unique(
-            "related.user",
-            json!(
-                event
-                    .get("axonius.identity.username")
-                    .map_or_else(String::new, template_to_string)
-            ),
-        )?;
-    }
-    // on_failure: 2 handler(s)
-    if let Err(err) = (|| -> Result<()> {
-        if event.has_value("axonius.identity.verified") {
-            if let Some(val) = event.get("axonius.identity.verified") {
-                let converted = convert_value(val, "boolean").map_err(|message| {
-                    TransformError::ParseError {
-                        path: "axonius.identity.verified".into(),
-                        message,
-                    }
-                })?;
-                event.set("axonius.identity.verified", converted)?;
-            }
-        }
-        Ok(())
-    })() {
-        event.set("_ingest.on_failure_message", err.to_string())?;
-        event.set("_ingest.on_failure_processor_type", "convert")?;
-        event.set(
-            "_ingest.on_failure_processor_tag",
-            "convert_verified_to_boolean",
-        )?;
-        event.remove("axonius.identity.verified");
-        event.append(
-            "error.message",
-            json!(format!(
-                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                event
-                    .get("_ingest.on_failure_processor_type")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_processor_tag")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_pipeline")
-                    .map_or_else(String::new, template_to_string),
-                event
-                    .get("_ingest.on_failure_message")
-                    .map_or_else(String::new, template_to_string)
-            )),
-        )?;
-        event.remove("_ingest.on_failure_message");
-        event.remove("_ingest.on_failure_processor_type");
-        event.remove("_ingest.on_failure_processor_tag");
-        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-            event.remove("_ingest");
-        }
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.associated_devices")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.associated_devices", |event| {
-            event.remove("_ingest._value.device_id");
-            event.remove("_ingest._value.device_model");
-            event.remove("_ingest._value.device_serial");
-            Ok(())
-        })?;
-    }
-    let _cond = {
-        event
-            .get("axonius.identity.breaches_data")
-            .is_some_and(|v| v.is_array())
-    };
-    if _cond {
-        foreach_array(event, "axonius.identity.breaches_data", |event| {
-            event.remove("_ingest._value.added_date");
-            Ok(())
-        })?;
-    }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ecs.version", json!("9.3.0"))?;
 
     let _cond = {
@@ -3312,7 +207,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("axonius.identity.event.accurate_for_datetime")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.identity.event.accurate_for_datetime",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -3321,17 +217,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("axonius.identity.event.accurate_for_datetime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.event.accurate_for_datetime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.identity.event.accurate_for_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -3474,7 +361,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.identity.accurate_for_datetime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.identity.accurate_for_datetime",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -3483,15 +371,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.accurate_for_datetime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.accurate_for_datetime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.identity.accurate_for_datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -3615,7 +496,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.identity.fetch_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.identity.fetch_time",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -3624,15 +506,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.fetch_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.fetch_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.identity.fetch_time", parsed)?;
             }
             Ok(())
         })() {
@@ -3675,7 +550,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("axonius.identity.first_fetch_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.identity.first_fetch_time",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -3684,15 +560,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("axonius.identity.first_fetch_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.first_fetch_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.identity.first_fetch_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4591,102 +1460,41 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("axonius.identity.nested_applications").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "axonius.identity.nested_applications", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.last_access") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.last_access",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.last_access", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.last_access") {
-                            match parse_date_out(
-                                &date_str,
-                                &[
-                                    "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
-                                    "yyyy-MM-dd",
-                                    "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
-                                ],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.last_access", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.last_access".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_nested_applications_last_access",
-                        )?;
-                        event.remove("_ingest._value.last_access");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "axonius.identity.nested_applications",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_nested_applications_last_access",
                 )?;
+                event.remove("_ingest._value.last_access");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -4873,7 +1681,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("axonius.identity.nested_grants_last_updated")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "axonius.identity.nested_grants_last_updated",
                     &date_str,
                     &[
                         "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -4882,17 +1691,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("axonius.identity.nested_grants_last_updated", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "axonius.identity.nested_grants_last_updated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("axonius.identity.nested_grants_last_updated", parsed)?;
             }
             Ok(())
         })() {
@@ -5179,7 +1979,7 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("axonius.identity.asset_type") == Some("accounts") };
     if _cond {
         // Begin nested pipeline: "pipeline-account"
@@ -5490,7 +2290,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.identity.created_date") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.created_date",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -5499,15 +2300,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.identity.created_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.identity.created_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.identity.created_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -5828,7 +2622,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.identity.last_enrichment_run")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.last_enrichment_run",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -5837,17 +2632,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("axonius.identity.last_enrichment_run", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.identity.last_enrichment_run".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.identity.last_enrichment_run", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6321,7 +3107,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.identity.first_seen") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.first_seen",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -6330,15 +3117,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.identity.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.identity.first_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.identity.first_seen", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6632,7 +3412,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.identity.begins_on") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.begins_on",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -6641,15 +3422,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.identity.begins_on", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.identity.begins_on".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.identity.begins_on", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6745,7 +3519,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("axonius.identity.expires_on") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.expires_on",
                         &date_str,
                         &[
                             "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -6754,15 +3529,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("axonius.identity.expires_on", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "axonius.identity.expires_on".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("axonius.identity.expires_on", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6901,22 +3669,2859 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline-certificate"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("axonius.identity.asset_type") == Some("users") };
     if _cond {
         // Begin nested pipeline: "pipeline-user"
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_1(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.account_disabled") {
+                if let Some(val) = event.get("axonius.identity.account_disabled") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.account_disabled".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.account_disabled", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_account_disabled_to_boolean",
+            )?;
+            event.remove("axonius.identity.account_disabled");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
             }
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_2(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
+        // on_failure: 1 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            // The pipeline's script, run by the runtime's equivalent
+            painless_exec_plan(
+                event,
+                compiled_painless!(
+                    "006e09306a16955e39ef85a98ebcc9c9edbc51a826e36678c65ece0f53b2cedb",
+                    r#"{"params":null,"known":[{"CollectingLadder":null}]}"#
+                ),
+            )?;
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "script")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "script_process_associated_entities",
+            )?;
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
             }
+        }
+        if let Some(v) = event
+            .get("axonius.identity.aws_iam_identity_type")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("cloud.service.name", v)?;
+        }
+        if let Some(v) = event
+            .get("axonius.identity.azure_account_id")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("cloud.account.id", v)?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.breaches_data")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "dcaba314277f19ce2a5cb9a2169c58ce7b72a9c89facb866fe4f9b2b431272d3",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"boolFields\":[\"is_fabricated\",\"is_retired\",\"is_sensitive\",\"is_spam_list\",\"is_verified\"],\"dateFields\":[\"added_date\",\"breach_date\",\"modified_date\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_process_breaches_data",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        if let Some(v) = event
+            .get("axonius.identity.cloud_provider")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("cloud.provider", v)?;
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.distinct_associated_devices_count") {
+                if let Some(val) = event.get("axonius.identity.distinct_associated_devices_count") {
+                    let converted = convert_value(val, "long").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.distinct_associated_devices_count".into(),
+                            message,
+                        }
+                    })?;
+                    event.set(
+                        "axonius.identity.distinct_associated_devices_count",
+                        converted,
+                    )?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_distinct_associated_devices_count_to_long",
+            )?;
+            event.remove("axonius.identity.distinct_associated_devices_count");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_activity.is_deleted") {
+                if let Some(val) = event.get("axonius.identity.email_activity.is_deleted") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_activity.is_deleted".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.email_activity.is_deleted", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_activity_is_deleted_to_boolean",
+            )?;
+            event.remove("axonius.identity.email_activity.is_deleted");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_activity.read_count") {
+                if let Some(val) = event.get("axonius.identity.email_activity.read_count") {
+                    let converted = convert_value(val, "long").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_activity.read_count".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.email_activity.read_count", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_activity_read_count_to_long",
+            )?;
+            event.remove("axonius.identity.email_activity.read_count");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_activity.receive_count") {
+                if let Some(val) = event.get("axonius.identity.email_activity.receive_count") {
+                    let converted = convert_value(val, "long").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_activity.receive_count".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.email_activity.receive_count", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_activity_receive_count_to_long",
+            )?;
+            event.remove("axonius.identity.email_activity.receive_count");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.email_activity.report_date")
+                && event.get_str("axonius.identity.email_activity.report_date") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) =
+                    event.get_as_string("axonius.identity.email_activity.report_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.email_activity.report_date",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.email_activity.report_date", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_email_activity_report_date",
+                )?;
+                event.remove("axonius.identity.email_activity.report_date");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.user_pass_last_used")
+                && event.get_str("axonius.identity.user_pass_last_used") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.user_pass_last_used")
+                {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.user_pass_last_used",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.user_pass_last_used", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_user_pass_last_used",
+                )?;
+                event.remove("axonius.identity.user_pass_last_used");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_activity.report_period") {
+                if let Some(val) = event.get("axonius.identity.email_activity.report_period") {
+                    let converted = convert_value(val, "long").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_activity.report_period".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.email_activity.report_period", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_activity_report_period_to_long",
+            )?;
+            event.remove("axonius.identity.email_activity.report_period");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_activity.send_count") {
+                if let Some(val) = event.get("axonius.identity.email_activity.send_count") {
+                    let converted = convert_value(val, "long").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_activity.send_count".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.email_activity.send_count", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_activity_send_count_to_long",
+            )?;
+            event.remove("axonius.identity.email_activity.send_count");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_notification.alternative_host_reminder") {
+                if let Some(val) =
+                    event.get("axonius.identity.email_notification.alternative_host_reminder")
+                {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_notification.alternative_host_reminder"
+                                .into(),
+                            message,
+                        }
+                    })?;
+                    event.set(
+                        "axonius.identity.email_notification.alternative_host_reminder",
+                        converted,
+                    )?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_notification_alternative_host_reminder_to_boolean",
+            )?;
+            event.remove("axonius.identity.email_notification.alternative_host_reminder");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_notification.cancel_meeting_reminder") {
+                if let Some(val) =
+                    event.get("axonius.identity.email_notification.cancel_meeting_reminder")
+                {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_notification.cancel_meeting_reminder"
+                                .into(),
+                            message,
+                        }
+                    })?;
+                    event.set(
+                        "axonius.identity.email_notification.cancel_meeting_reminder",
+                        converted,
+                    )?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_notification_cancel_meeting_reminder_to_boolean",
+            )?;
+            event.remove("axonius.identity.email_notification.cancel_meeting_reminder");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.email_notification.jbh_reminder") {
+                if let Some(val) = event.get("axonius.identity.email_notification.jbh_reminder") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.email_notification.jbh_reminder".into(),
+                            message,
+                        }
+                    })?;
+                    event.set(
+                        "axonius.identity.email_notification.jbh_reminder",
+                        converted,
+                    )?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_email_notification_jbh_reminder_to_boolean",
+            )?;
+            event.remove("axonius.identity.email_notification.jbh_reminder");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.feature") };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "11aa8d8455dd0d7d710dac881821b4a4a33442f4f51f1df79f2dc8cdde78d604",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"boolFields\":[\"cn_meeting\",\"in_meeting\",\"large_meeting\",\"webinar\",\"zoom_phone\"],\"longFields\":[\"meeting_capacity\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_convert_feature_fields",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.first_name") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.first_name")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = {
+            event.has_value("axonius.identity.hire_date")
+                && event.get_str("axonius.identity.hire_date") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.hire_date") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.hire_date",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.hire_date", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_hire_date")?;
+                event.remove("axonius.identity.hire_date");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.in_meeting") };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "93211c26d8f42c73d849e588b2c9dc37217997309043cd8a4ad5d3f4d5035a06",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"fields\":[\"allow_live_streaming\",\"annotation\",\"attendee_on_hold\",\"auto_saving_chat\",\"breakout_room\",\"chat\",\"closed_caption\",\"co_host\",\"e2e_encryption\",\"entry_exit_chime\",\"far_end_camera_control\",\"feedback\",\"group_hd\",\"non_verbal_feedback\",\"polling\",\"private_chat\",\"record_play_voice\",\"remote_control\",\"remote_support\",\"share_dual_camera\",\"show_meeting_control_toolbar\",\"virtual_background\",\"waiting_room\",\"workplace_by_facebook\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_convert_in_meeting_booleans",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = { event.has_value("axonius.identity") };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "1e8faaa8c7e1dad0af4a5f7e8a5011f2bf1c76f5c8d4654e7f80f1911044d2cc",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"fields\":[\"internal_is_admin\",\"is_active\",\"is_delegated_admin\",\"is_from_sso_provider\",\"is_latest_last_seen\",\"is_managed_by_application\",\"is_mfa_enforced\",\"is_mfa_enrolled\",\"is_non_editable\",\"is_paid\",\"is_permission_adapter\",\"is_saas_user\",\"is_user_active\",\"is_user_deleted\",\"is_user_external\",\"is_user_inactive\",\"is_user_suspended\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_convert_identity_top_level_booleans",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.last_login_attempt")
+                && event.get_str("axonius.identity.last_login_attempt") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.last_login_attempt") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.last_login_attempt",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.last_login_attempt", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_last_login_attempt",
+                )?;
+                event.remove("axonius.identity.last_login_attempt");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.last_logon")
+                && event.get_str("axonius.identity.last_logon") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.last_logon") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.last_logon",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.last_logon", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_last_logon")?;
+                event.remove("axonius.identity.last_logon");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.last_name") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.last_name")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = {
+            event.has_value("axonius.identity.last_password_change")
+                && event.get_str("axonius.identity.last_password_change") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.last_password_change")
+                {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.last_password_change",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.last_password_change", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_last_password_change",
+                )?;
+                event.remove("axonius.identity.last_password_change");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.last_seen")
+                && event.get_str("axonius.identity.last_seen") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.last_seen") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.last_seen",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.last_seen", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_last_seen")?;
+                event.remove("axonius.identity.last_seen");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        if let Some(v) = event
+            .get("axonius.identity.mail")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("user.email", v)?;
+        }
+        let _cond = {
+            event.has_value("user.email")
+                && event.get("user.email").is_some_and(|v| match v {
+                    serde_json::Value::Array(a) => a.iter().any(|x| x.as_str() == Some("@")),
+                    serde_json::Value::String(s) => s.contains("@"),
+                    _ => false,
+                })
+        };
+        if _cond {
+            if let Some(input) = event.get_string("user.email") {
+                if !cached_dissect!("%{}@%{user.domain}", "").extract_into(&input, event)? {
+                    return Err(TransformError::ParseError {
+                        path: "user.email".into(),
+                        message: "dissect pattern did not match".into(),
+                    });
+                }
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.mail") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.mail")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = { event.has_value("axonius.identity.manager_id") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.manager_id")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = {
+            event.has_value("axonius.identity.max_added_date")
+                && event.get_str("axonius.identity.max_added_date") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.max_added_date") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.max_added_date",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.max_added_date", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_max_added_date")?;
+                event.remove("axonius.identity.max_added_date");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.max_breach_date")
+                && event.get_str("axonius.identity.max_breach_date") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.max_breach_date") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.max_breach_date",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.max_breach_date", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_max_breach_date")?;
+                event.remove("axonius.identity.max_breach_date");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.max_modified_date")
+                && event.get_str("axonius.identity.max_modified_date") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.max_modified_date") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.max_modified_date",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.max_modified_date", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_max_modified_date")?;
+                event.remove("axonius.identity.max_modified_date");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.nested_grants_managers_last_updated")
+                && event.get_str("axonius.identity.nested_grants_managers_last_updated") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) =
+                    event.get_as_string("axonius.identity.nested_grants_managers_last_updated")
+                {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.nested_grants_managers_last_updated",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "axonius.identity.nested_grants_managers_last_updated",
+                        parsed,
+                    )?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "date_nested_grants_managers_last_updated",
+                )?;
+                event.remove("axonius.identity.nested_grants_managers_last_updated");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.nested_managers")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.nested_managers", |event| {
+                event.append_unique(
+                    "related.user",
+                    json!(
+                        event
+                            .get("_ingest._value.value")
+                            .map_or_else(String::new, template_to_string)
+                    ),
+                )?;
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.nested_permissions")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.nested_permissions", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.has_administrative_permissions") {
+                        if let Some(val) =
+                            event.get("_ingest._value.has_administrative_permissions")
+                        {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.has_administrative_permissions".into(),
+                                    message,
+                                }
+                            })?;
+                            event
+                                .set("_ingest._value.has_administrative_permissions", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_nested_permissions_has_administrative_permissions_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.has_administrative_permissions");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.nested_permissions")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.nested_permissions", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_admin") {
+                        if let Some(val) = event.get("_ingest._value.is_admin") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_admin".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_admin", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_nested_permissions_is_admin_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.is_admin");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.oracle_cloud_cis_incompliant")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(
+                event,
+                "axonius.identity.oracle_cloud_cis_incompliant",
+                |event| {
+                    if event.has_value("_ingest._value.rule_section") {
+                        if let Some(val) = event.get("_ingest._value.rule_section") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.rule_section".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.rule_section", converted)?;
+                        }
+                    }
+                    Ok(())
+                },
+            )?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.oracle_cloud_cis_incompliant")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(
+                event,
+                "axonius.identity.oracle_cloud_cis_incompliant",
+                |event| {
+                    // on_failure: 2 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if event.has_value("_ingest._value.rule_cis_version") {
+                            if let Some(val) = event.get("_ingest._value.rule_cis_version") {
+                                let converted = convert_value(val, "float").map_err(|message| {
+                                    TransformError::ParseError {
+                                        path: "_ingest._value.rule_cis_version".into(),
+                                        message,
+                                    }
+                                })?;
+                                event.set("_ingest._value.rule_cis_version", converted)?;
+                            }
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "convert")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "convert_oracle_cloud_cis_incompliant_rule_cis_version_to_float",
+                        )?;
+                        event.remove("_ingest._value.rule_cis_version");
+                        event.append(
+                            "error.message",
+                            json!(format!(
+                                "Processor {} with tag {} in pipeline {} failed with message: {}",
+                                event
+                                    .get("_ingest.on_failure_processor_type")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_processor_tag")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_pipeline")
+                                    .map_or_else(String::new, template_to_string),
+                                event
+                                    .get("_ingest.on_failure_message")
+                                    .map_or_else(String::new, template_to_string)
+                            )),
+                        )?;
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                },
+            )?;
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.password_never_expires") {
+                if let Some(val) = event.get("axonius.identity.password_never_expires") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.password_never_expires".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.password_never_expires", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_password_never_expires_to_boolean",
+            )?;
+            event.remove("axonius.identity.password_never_expires");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.password_not_required") {
+                if let Some(val) = event.get("axonius.identity.password_not_required") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.password_not_required".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.password_not_required", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_password_not_required_to_boolean",
+            )?;
+            event.remove("axonius.identity.password_not_required");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        if event.has_value("axonius.identity.pmi") {
+            if let Some(val) = event.get("axonius.identity.pmi") {
+                let converted =
+                    convert_value(val, "string").map_err(|message| TransformError::ParseError {
+                        path: "axonius.identity.pmi".into(),
+                        message,
+                    })?;
+                event.set("axonius.identity.pmi", converted)?;
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.recording") };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "33a62b6a59917cc495fb67627e3cbc9222c350d934727524adc09ab477abbfc3",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"fields\":[\"auto_delete_cmr\",\"auto_delete_cmr_days\",\"auto_recording\",\"cloud_recording\",\"host_pause_stop_recording\",\"local_recording\",\"record_audio_file\",\"record_gallery_view\",\"record_speaker_view\",\"recording_audio_transcript\",\"save_chat_text\",\"show_timestamp\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_convert_recording_booleans",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.recovery_question_set") {
+                if let Some(val) = event.get("axonius.identity.recovery_question_set") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.recovery_question_set".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.recovery_question_set", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_recovery_question_set_to_boolean",
+            )?;
+            event.remove("axonius.identity.recovery_question_set");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.schedule_meeting") };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "fdc3b65b5ee125beefacfa3645d3828b8c1c67226a3434d13fe2400c060d99bd",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"fields\":[\"force_pmi_jbh_password\",\"host_video\",\"join_before_host\",\"participants_video\",\"pstn_password_protected\",\"require_password_for_instant_meetings\",\"require_password_for_pmi_meetings\",\"require_password_for_scheduled_meetings\",\"require_password_for_scheduling_new_meetings\",\"use_pmi_for_instant_meetings\",\"use_pmi_for_scheduled_meetings\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_convert_schedule_meeting_booleans",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.snow_full_name") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.snow_full_name")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = {
+            event.has_value("axonius.identity.status_changed")
+                && event.get_str("axonius.identity.status_changed") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.status_changed") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.status_changed",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.status_changed", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_status_changed")?;
+                event.remove("axonius.identity.status_changed");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.telephony.show_international_numbers_link") {
+                if let Some(val) =
+                    event.get("axonius.identity.telephony.show_international_numbers_link")
+                {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.telephony.show_international_numbers_link"
+                                .into(),
+                            message,
+                        }
+                    })?;
+                    event.set(
+                        "axonius.identity.telephony.show_international_numbers_link",
+                        converted,
+                    )?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_telephony_show_international_numbers_link_to_boolean",
+            )?;
+            event.remove("axonius.identity.telephony.show_international_numbers_link");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.telephony.third_party_audio") {
+                if let Some(val) = event.get("axonius.identity.telephony.third_party_audio") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.telephony.third_party_audio".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.telephony.third_party_audio", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_telephony_third_party_audio_to_boolean",
+            )?;
+            event.remove("axonius.identity.telephony.third_party_audio");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.tsp.call_out") {
+                if let Some(val) = event.get("axonius.identity.tsp.call_out") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.tsp.call_out".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.tsp.call_out", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_tsp_call_out_to_boolean",
+            )?;
+            event.remove("axonius.identity.tsp.call_out");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.tsp.show_international_numbers_link") {
+                if let Some(val) = event.get("axonius.identity.tsp.show_international_numbers_link")
+                {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.tsp.show_international_numbers_link".into(),
+                            message,
+                        }
+                    })?;
+                    event.set(
+                        "axonius.identity.tsp.show_international_numbers_link",
+                        converted,
+                    )?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_tsp_show_international_numbers_link_to_boolean",
+            )?;
+            event.remove("axonius.identity.tsp.show_international_numbers_link");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.u_vip") {
+                if let Some(val) = event.get("axonius.identity.u_vip") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.u_vip".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.u_vip", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_u_vip_to_boolean",
+            )?;
+            event.remove("axonius.identity.u_vip");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        let _cond = {
+            event.has_value("axonius.identity.updated_on")
+                && event.get_str("axonius.identity.updated_on") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.updated_on") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.updated_on",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.updated_on", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_updated_on")?;
+                event.remove("axonius.identity.updated_on");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_apps")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                // The pipeline's script, run by the runtime's equivalent
+                painless_exec_plan_params(
+                    event,
+                    compiled_painless!(
+                        "437876d949624956a7aee880cf9e324a88765e670b3e955d8be93f5d407ead76",
+                        r#"{"params":null,"known":[]}"#
+                    ),
+                    cached_params!(
+                        "{\"fields\":[\"active_from_direct_adapter\",\"is_from_direct_adapter\",\"is_managed\",\"is_saas_application\",\"is_unmanaged_extension\",\"is_user_deleted\",\"is_user_external\",\"is_user_paid\",\"is_user_suspended\"]}"
+                    ),
+                )?;
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "script")?;
+                event.set(
+                    "_ingest.on_failure_processor_tag",
+                    "script_convert_user_apps_booleans",
+                )?;
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_apps")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.user_apps", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_access") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_access",
+                            &date_str,
+                            &[
+                                "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                                "yyyy-MM-dd",
+                                "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last_access", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_user_apps_last_access",
+                    )?;
+                    event.remove("_ingest._value.last_access");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event.has_value("axonius.identity.user_created")
+                && event.get_str("axonius.identity.user_created") != Some("")
+        };
+        if _cond {
+            // on_failure: 2 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("axonius.identity.user_created") {
+                    let parsed = parse_date_or_error(
+                        "axonius.identity.user_created",
+                        &date_str,
+                        &[
+                            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                            "yyyy-MM-dd",
+                            "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                        ],
+                        None,
+                        None,
+                    )?;
+                    event.set("axonius.identity.user_created", parsed)?;
+                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
+                event.set("_ingest.on_failure_processor_tag", "date_user_created")?;
+                event.remove("axonius.identity.user_created");
+                event.append(
+                    "error.message",
+                    json!(format!(
+                        "Processor {} with tag {} in pipeline {} failed with message: {}",
+                        event
+                            .get("_ingest.on_failure_processor_type")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_processor_tag")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_pipeline")
+                            .map_or_else(String::new, template_to_string),
+                        event
+                            .get("_ingest.on_failure_message")
+                            .map_or_else(String::new, template_to_string)
+                    )),
+                )?;
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
+            }
+        }
+        if let Some(v) = event
+            .get("axonius.identity.user_created")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("event.created", v)?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_factors")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.user_factors", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.created",
+                            &date_str,
+                            &[
+                                "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                                "yyyy-MM-dd",
+                                "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.created", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_user_factors_created",
+                    )?;
+                    event.remove("_ingest._value.created");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_factors")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.user_factors", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_enabled") {
+                        if let Some(val) = event.get("_ingest._value.is_enabled") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_enabled".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_enabled", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_user_factors_is_enabled_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.is_enabled");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_factors")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.user_factors", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.last_updated") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.last_updated",
+                            &date_str,
+                            &[
+                                "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+                                "yyyy-MM-dd",
+                                "EEE,dd MMM yyyy HH:mm:ss 'GMT'",
+                            ],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last_updated", parsed)?;
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_user_factors_last_updated",
+                    )?;
+                    event.remove("_ingest._value.last_updated");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        if let Some(v) = event
+            .get("axonius.identity.user_full_name")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("user.full_name", v)?;
+        }
+        let _cond = { event.has_value("axonius.identity.user_full_name") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.user_full_name")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.user_is_password_enabled") {
+                if let Some(val) = event.get("axonius.identity.user_is_password_enabled") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.user_is_password_enabled".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.user_is_password_enabled", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_user_is_password_enabled_to_boolean",
+            )?;
+            event.remove("axonius.identity.user_is_password_enabled");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        let _cond = { event.has_value("axonius.identity.user_manager") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.user_manager")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = { event.has_value("axonius.identity.user_manager_mail") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.user_manager_mail")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_permissions")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.user_permissions", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.is_admin") {
+                        if let Some(val) = event.get("_ingest._value.is_admin") {
+                            let converted = convert_value(val, "boolean").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.is_admin".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.is_admin", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_user_permissions_is_admin_to_boolean",
+                    )?;
+                    event.remove("_ingest._value.is_admin");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.user_related_resources")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.user_related_resources", |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if event.has_value("_ingest._value.id") {
+                        if let Some(val) = event.get("_ingest._value.id") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.id".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.id", converted)?;
+                        }
+                    }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "convert")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_user_related_resources_id_into_keyword",
+                    )?;
+                    event.remove("_ingest._value.id");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        if let Some(v) = event
+            .get("axonius.identity.username")
+            .filter(|v| !painless_is_empty_value(v))
+            .cloned()
+        {
+            event.set("user.name", v)?;
+        }
+        let _cond = { event.has_value("axonius.identity.username") };
+        if _cond {
+            event.append_unique(
+                "related.user",
+                json!(
+                    event
+                        .get("axonius.identity.username")
+                        .map_or_else(String::new, template_to_string)
+                ),
+            )?;
+        }
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if event.has_value("axonius.identity.verified") {
+                if let Some(val) = event.get("axonius.identity.verified") {
+                    let converted = convert_value(val, "boolean").map_err(|message| {
+                        TransformError::ParseError {
+                            path: "axonius.identity.verified".into(),
+                            message,
+                        }
+                    })?;
+                    event.set("axonius.identity.verified", converted)?;
+                }
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "convert")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "convert_verified_to_boolean",
+            )?;
+            event.remove("axonius.identity.verified");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.associated_devices")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.associated_devices", |event| {
+                event.remove("_ingest._value.device_id");
+                event.remove("_ingest._value.device_model");
+                event.remove("_ingest._value.device_serial");
+                Ok(())
+            })?;
+        }
+        let _cond = {
+            event
+                .get("axonius.identity.breaches_data")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            foreach_array(event, "axonius.identity.breaches_data", |event| {
+                event.remove("_ingest._value.added_date");
+                Ok(())
+            })?;
         }
         // End nested pipeline: "pipeline-user"
     }

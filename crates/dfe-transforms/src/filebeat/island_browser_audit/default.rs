@@ -87,17 +87,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.createdDate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("island_browser.audit.created_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.createdDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.createdDate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("island_browser.audit.created_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -487,17 +484,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.processedDate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("island_browser.audit.processed_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.processedDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.processedDate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("island_browser.audit.processed_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -812,15 +806,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("island_browser.audit.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("island_browser.audit.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -929,17 +922,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.updatedDate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("island_browser.audit.updated_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.updatedDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.updatedDate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("island_browser.audit.updated_date", parsed)?;
                     }
                     Ok(())
                 })() {

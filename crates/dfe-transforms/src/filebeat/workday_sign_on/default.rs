@@ -153,15 +153,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Sign_on_Time") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("workday.sign_on.Sign_on_Time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Sign_on_Time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Sign_on_Time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Sign_on_Time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -219,15 +218,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Session_Start") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("workday.sign_on.Session_Start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Session_Start".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Session_Start",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Session_Start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -289,15 +287,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Signon_DateTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("workday.sign_on.Signon_DateTime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Signon_DateTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Signon_DateTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Signon_DateTime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -359,15 +356,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Session_End") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("workday.sign_on.Session_End", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Session_End".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Session_End",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Session_End", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -420,17 +416,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Signoff_DateTime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("workday.sign_on.Signoff_DateTime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Signoff_DateTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Signoff_DateTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Signoff_DateTime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -482,15 +475,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Signoff_Time") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("workday.sign_on.Signoff_Time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Signoff_Time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Signoff_Time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Signoff_Time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -540,15 +532,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("workday.sign_on.Created_Moment") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("workday.sign_on.Created_Moment", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "workday.sign_on.Created_Moment".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "workday.sign_on.Created_Moment",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("workday.sign_on.Created_Moment", parsed)?;
                     }
                     Ok(())
                 })() {

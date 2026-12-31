@@ -126,15 +126,14 @@ impl Transform for IdentityProtectionIncident {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.StartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.StartTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -146,15 +145,14 @@ impl Transform for IdentityProtectionIncident {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.StartTime") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.StartTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.StartTime",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -197,15 +195,14 @@ impl Transform for IdentityProtectionIncident {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.EndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.EndTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 
@@ -217,15 +214,14 @@ impl Transform for IdentityProtectionIncident {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTime") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.EndTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.EndTime",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 

@@ -179,15 +179,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("jamf_protect.telemetry.time") };
     if _cond {
         if let Some(date_str) = event.get_as_string("jamf_protect.telemetry.time") {
-            match parse_date_out(&date_str, &["date_optional_time"], None, None) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "jamf_protect.telemetry.time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "jamf_protect.telemetry.time",
+                &date_str,
+                &["date_optional_time"],
+                None,
+                None,
+            )?;
+            event.set("event.start", parsed)?;
         }
     }
 

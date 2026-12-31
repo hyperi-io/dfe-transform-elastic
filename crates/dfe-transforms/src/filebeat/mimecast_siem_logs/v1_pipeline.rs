@@ -19,16 +19,14 @@ impl Transform for V1Pipeline {
             let _cond = { event.has_value("mimecast.datetime") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("mimecast.datetime") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ssZ"], Some("UTC"), None)
-                    {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "mimecast.datetime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "mimecast.datetime",
+                        &date_str,
+                        &["yyyy-MM-dd'T'HH:mm:ssZ"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

@@ -70,15 +70,14 @@ impl Transform for Group {
                     if let Some(date_str) =
                         event.get_as_string("activedirectory.group.when_created")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("asset.create_date", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "activedirectory.group.when_created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "activedirectory.group.when_created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("asset.create_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -123,15 +122,14 @@ impl Transform for Group {
                     if let Some(date_str) =
                         event.get_as_string("activedirectory.group.when_changed")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("asset.last_updated", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "activedirectory.group.when_changed".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "activedirectory.group.when_changed",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("asset.last_updated", parsed)?;
                     }
                     Ok(())
                 })() {

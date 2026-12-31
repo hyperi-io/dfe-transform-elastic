@@ -676,15 +676,14 @@ impl Transform for Default {
             // End nested pipeline: "renaming-raws"
 
             if let Some(date_str) = event.get_as_string("temp_ts") {
-                match parse_date_out(&date_str, &["strict_date_optional_time_nanos"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "temp_ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "temp_ts",
+                    &date_str,
+                    &["strict_date_optional_time_nanos"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("temp_ts");

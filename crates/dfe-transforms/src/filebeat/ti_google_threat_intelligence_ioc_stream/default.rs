@@ -679,15 +679,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.creation_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("gti.ioc_stream.attributes.creation_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.creation_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.creation_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.creation_date", parsed)?;
             }
             Ok(())
         })() {
@@ -940,95 +939,41 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("json.attributes.crowdsourced_yara_results")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.match_date") {
-                            match parse_date_out(&date_str, &["UNIX"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.match_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.match_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_attributes_crowdsourced_yara_results_match_date",
+        foreach_array(
+            event,
+            "json.attributes.crowdsourced_yara_results",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.match_date") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.match_date",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.match_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.match_date", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_attributes_crowdsourced_yara_results_match_date",
+                    )?;
+                    event.remove("_ingest._value.match_date");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "json.attributes.crowdsourced_yara_results",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     if event.has_value("json.attributes.crowdsourced_yara_results") {
@@ -1472,17 +1417,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.exiftool.TimeStamp") {
-                match parse_date_out(&date_str, &["yyyy:MM:dd HH:mm:ssXXX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.exiftool.timestamp", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.exiftool.TimeStamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.exiftool.TimeStamp",
+                    &date_str,
+                    &["yyyy:MM:dd HH:mm:ssXXX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.exiftool.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1704,17 +1646,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.first_seen_itw_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.first_seen_itw_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.first_seen_itw_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.first_seen_itw_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.first_seen_itw_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1767,17 +1706,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.first_submission_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.first_submission_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.first_submission_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.first_submission_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.first_submission_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1873,17 +1809,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.last_analysis_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.last_analysis_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_analysis_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_analysis_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.last_analysis_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2229,17 +2162,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.last_dns_records_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.last_dns_records_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_dns_records_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_dns_records_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.last_dns_records_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2642,19 +2572,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.attributes.last_https_certificate.validity.not_after")
             {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set(
-                        "gti.ioc_stream.attributes.last_https_certificate.validity.not_after",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_https_certificate.validity.not_after"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_https_certificate.validity.not_after",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "gti.ioc_stream.attributes.last_https_certificate.validity.not_after",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2702,19 +2630,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.attributes.last_https_certificate.validity.not_before")
             {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set(
-                        "gti.ioc_stream.attributes.last_https_certificate.validity.not_before",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_https_certificate.validity.not_before"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_https_certificate.validity.not_before",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "gti.ioc_stream.attributes.last_https_certificate.validity.not_before",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2758,11 +2684,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("json.attributes.last_https_certificate_date")
             && event.get_str("json.attributes.last_https_certificate_date") != Some("")
@@ -2773,18 +2694,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.attributes.last_https_certificate_date")
             {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set(
-                        "gti.ioc_stream.attributes.last_https_certificate_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_https_certificate_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_https_certificate_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "gti.ioc_stream.attributes.last_https_certificate_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2829,17 +2749,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.last_modification_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.last_modification_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_modification_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_modification_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.last_modification_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2892,17 +2809,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.last_seen_itw_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.last_seen_itw_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_seen_itw_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_seen_itw_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.last_seen_itw_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2947,17 +2861,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.last_submission_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.last_submission_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_submission_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_submission_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.last_submission_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2994,6 +2905,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("json.attributes.last_update_date")
             && event.get_str("json.attributes.last_update_date") != Some("")
@@ -3002,17 +2918,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.last_update_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.last_update_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.last_update_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.last_update_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.last_update_date", parsed)?;
             }
             Ok(())
         })() {
@@ -3533,17 +3446,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.pe_info.timestamp") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => {
-                        event.set("gti.ioc_stream.attributes.pe_info.timestamp", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.pe_info.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.pe_info.timestamp",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.pe_info.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -3751,157 +3661,39 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.attributes.sigma_analysis_results").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
+        foreach_array(event, "json.attributes.sigma_analysis_results", |event| {
+            foreach_array(event, "_ingest._value.match_context", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.values.CreationUtcTime")
                     {
-                        // A foreach walks a LIST or an OBJECT: over an object Elastic
-                        // binds `_ingest._key` per entry, which is what a target of
-                        // `<field>.{{{_ingest._key}}}` reads.
-                        let subject = event.get("_ingest._value.match_context").cloned();
-                        let keyed = matches!(subject, Some(Value::Object(_)));
-                        let entries: Vec<(Option<String>, Value)> = match subject {
-                            Some(Value::Array(items)) => {
-                                items.into_iter().map(|v| (None, v)).collect()
-                            }
-                            Some(Value::Object(fields)) => {
-                                fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                            }
-                            _ => Vec::new(),
-                        };
-                        if !entries.is_empty() {
-                            // A NESTED loop borrows the same slots, so the enclosing
-                            // entry is saved and put back afterwards.
-                            let enclosing = event.get("_ingest._value").cloned();
-                            let enclosing_key = event.get("_ingest._key").cloned();
-                            let mut list = Vec::with_capacity(entries.len());
-                            let mut fields = Map::new();
-                            for (key, item) in entries {
-                                if let Some(key) = key.as_deref() {
-                                    event.set("_ingest._key", Value::String(key.to_string()))?;
-                                }
-                                event.set("_ingest._value", item)?;
-                                // on_failure: 1 handler(s)
-                                if let Err(err) = (|| -> Result<()> {
-                                    if let Some(date_str) =
-                                        event.get_as_string("_ingest._value.values.CreationUtcTime")
-                                    {
-                                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                                            Some(parsed) => {
-                                                event.set("_ingest._value.creation_time", parsed)?
-                                            }
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_ingest._value.values.CreationUtcTime"
-                                                        .into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
-                                    }
-                                    Ok(())
-                                })() {
-                                    event.set("_ingest.on_failure_message", err.to_string())?;
-                                    event.set("_ingest.on_failure_processor_type", "date")?;
-                                    event.set("_ingest.on_failure_processor_tag", "date_attributes_sigma_analysis_results_match_context_values_CreationUtcTime")?;
-                                    event.remove("_ingest._value.values.CreationUtcTime");
-                                    event.remove("_ingest.on_failure_message");
-                                    event.remove("_ingest.on_failure_processor_type");
-                                    event.remove("_ingest.on_failure_processor_tag");
-                                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                let left = event.remove("_ingest._value");
-                                match key {
-                                    // An entry the body renamed AWAY is gone from the
-                                    // object, which is how a foreach lifts fields up.
-                                    Some(key) => {
-                                        if let Some(value) = left {
-                                            fields.insert(key, value);
-                                        }
-                                    }
-                                    None => list.push(left.unwrap_or(Value::Null)),
-                                }
-                            }
-                            match enclosing {
-                                Some(previous) => {
-                                    event.set("_ingest._value", previous)?;
-                                }
-                                None => {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            if let Some(previous) = enclosing_key {
-                                event.set("_ingest._key", previous)?;
-                            }
-                            event.set(
-                                "_ingest._value.match_context",
-                                if keyed {
-                                    Value::Object(fields)
-                                } else {
-                                    Value::Array(list)
-                                },
-                            )?;
-                        }
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.values.CreationUtcTime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.creation_time", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_attributes_sigma_analysis_results_match_context_values_CreationUtcTime")?;
+                    event.remove("_ingest._value.values.CreationUtcTime");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "json.attributes.sigma_analysis_results",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            })?;
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -4677,156 +4469,40 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("json.attributes.sigma_analysis_results").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(event, "json.attributes.sigma_analysis_results", |event| {
+            foreach_array(event, "_ingest._value.match_context", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.values.UtcTime") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.values.UtcTime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.utc_time", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    {
-                        // A foreach walks a LIST or an OBJECT: over an object Elastic
-                        // binds `_ingest._key` per entry, which is what a target of
-                        // `<field>.{{{_ingest._key}}}` reads.
-                        let subject = event.get("_ingest._value.match_context").cloned();
-                        let keyed = matches!(subject, Some(Value::Object(_)));
-                        let entries: Vec<(Option<String>, Value)> = match subject {
-                            Some(Value::Array(items)) => {
-                                items.into_iter().map(|v| (None, v)).collect()
-                            }
-                            Some(Value::Object(fields)) => {
-                                fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                            }
-                            _ => Vec::new(),
-                        };
-                        if !entries.is_empty() {
-                            // A NESTED loop borrows the same slots, so the enclosing
-                            // entry is saved and put back afterwards.
-                            let enclosing = event.get("_ingest._value").cloned();
-                            let enclosing_key = event.get("_ingest._key").cloned();
-                            let mut list = Vec::with_capacity(entries.len());
-                            let mut fields = Map::new();
-                            for (key, item) in entries {
-                                if let Some(key) = key.as_deref() {
-                                    event.set("_ingest._key", Value::String(key.to_string()))?;
-                                }
-                                event.set("_ingest._value", item)?;
-                                // on_failure: 1 handler(s)
-                                if let Err(err) = (|| -> Result<()> {
-                                    if let Some(date_str) =
-                                        event.get_as_string("_ingest._value.values.UtcTime")
-                                    {
-                                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                                            Some(parsed) => {
-                                                event.set("_ingest._value.utc_time", parsed)?
-                                            }
-                                            None => {
-                                                return Err(TransformError::ParseError {
-                                                    path: "_ingest._value.values.UtcTime".into(),
-                                                    message: format!(
-                                                        "unable to parse date [{date_str}]"
-                                                    ),
-                                                });
-                                            }
-                                        }
-                                    }
-                                    Ok(())
-                                })() {
-                                    event.set("_ingest.on_failure_message", err.to_string())?;
-                                    event.set("_ingest.on_failure_processor_type", "date")?;
-                                    event.set("_ingest.on_failure_processor_tag", "date_attributes_sigma_analysis_results_match_context_values_UtcTime")?;
-                                    event.remove("_ingest._value.values.UtcTime");
-                                    event.remove("_ingest.on_failure_message");
-                                    event.remove("_ingest.on_failure_processor_type");
-                                    event.remove("_ingest.on_failure_processor_tag");
-                                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                        event.remove("_ingest");
-                                    }
-                                }
-                                let left = event.remove("_ingest._value");
-                                match key {
-                                    // An entry the body renamed AWAY is gone from the
-                                    // object, which is how a foreach lifts fields up.
-                                    Some(key) => {
-                                        if let Some(value) = left {
-                                            fields.insert(key, value);
-                                        }
-                                    }
-                                    None => list.push(left.unwrap_or(Value::Null)),
-                                }
-                            }
-                            match enclosing {
-                                Some(previous) => {
-                                    event.set("_ingest._value", previous)?;
-                                }
-                                None => {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            if let Some(previous) = enclosing_key {
-                                event.set("_ingest._key", previous)?;
-                            }
-                            event.set(
-                                "_ingest._value.match_context",
-                                if keyed {
-                                    Value::Object(fields)
-                                } else {
-                                    Value::Array(list)
-                                },
-                            )?;
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_attributes_sigma_analysis_results_match_context_values_UtcTime",
+                    )?;
+                    event.remove("_ingest._value.values.UtcTime");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "json.attributes.sigma_analysis_results",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            })?;
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -5178,11 +4854,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("json.attributes.sigma_analysis_results")
@@ -5653,18 +5324,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("json.attributes.threat_severity.last_analysis_date")
             {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set(
-                        "gti.ioc_stream.attributes.threat_severity.last_analysis_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.threat_severity.last_analysis_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.threat_severity.last_analysis_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "gti.ioc_stream.attributes.threat_severity.last_analysis_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -5708,6 +5378,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value(
@@ -6526,15 +6201,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.attributes.whois_date") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("gti.ioc_stream.attributes.whois_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.attributes.whois_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.attributes.whois_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("gti.ioc_stream.attributes.whois_date", parsed)?;
             }
             Ok(())
         })() {
@@ -6622,18 +6296,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.context_attributes.notification_date")
             {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set(
-                        "gti.ioc_stream.context_attributes.notification_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.context_attributes.notification_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.context_attributes.notification_date",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "gti.ioc_stream.context_attributes.notification_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {

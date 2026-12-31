@@ -58,15 +58,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.deviceReceiptTime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.deviceReceiptTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.deviceReceiptTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -110,20 +109,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.deviceReceiptTime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.deviceReceiptTime",
                             &date_str,
                             &["ISO8601"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.deviceReceiptTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -169,17 +162,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.deviceReceiptTime")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("imperva.securesphere.device.receipt_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.deviceReceiptTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.deviceReceiptTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("imperva.securesphere.device.receipt_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -223,22 +213,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.deviceReceiptTime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.deviceReceiptTime",
                             &date_str,
                             &["ISO8601"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("imperva.securesphere.device.receipt_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.deviceReceiptTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("imperva.securesphere.device.receipt_time", parsed)?;
                     }
                     Ok(())
                 })() {

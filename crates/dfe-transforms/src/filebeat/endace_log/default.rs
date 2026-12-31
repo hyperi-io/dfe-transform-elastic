@@ -311,15 +311,14 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("netflow.exporter.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, Some("epoch_millis")) {
-                            Some(parsed) => event.set("_conf.event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "netflow.exporter.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "netflow.exporter.timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            Some("epoch_millis"),
+                        )?;
+                        event.set("_conf.event.start", parsed)?;
                     }
                 }
                 let _cond = {
@@ -343,15 +342,14 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("netflow.exporter.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, Some("epoch_millis")) {
-                            Some(parsed) => event.set("_conf.event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "netflow.exporter.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "netflow.exporter.timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            Some("epoch_millis"),
+                        )?;
+                        event.set("_conf.event.end", parsed)?;
                     }
                 }
                 let _cond = {

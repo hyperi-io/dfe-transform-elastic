@@ -60,29 +60,27 @@ impl Transform for Default {
             )?;
 
             if let Some(date_str) = event.get_as_string("jamf_pro.events.webhook.event_timestamp") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("jamf_pro.events.webhook.event_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "jamf_pro.events.webhook.event_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "jamf_pro.events.webhook.event_timestamp",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("jamf_pro.events.webhook.event_timestamp", parsed)?;
             }
 
             let _cond = { event.has_value("jamf_pro.events.event.last_update") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("jamf_pro.events.event.last_update") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("jamf_pro.events.event.last_update", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "jamf_pro.events.event.last_update".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "jamf_pro.events.event.last_update",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("jamf_pro.events.event.last_update", parsed)?;
                 }
             }
 

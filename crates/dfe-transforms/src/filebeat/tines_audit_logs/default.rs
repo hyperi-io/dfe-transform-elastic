@@ -79,15 +79,14 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tines.audit_log.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tines.audit_log.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "tines.audit_log.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -97,15 +96,14 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tines.audit_log.updated_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tines.audit_log.updated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "tines.audit_log.updated_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

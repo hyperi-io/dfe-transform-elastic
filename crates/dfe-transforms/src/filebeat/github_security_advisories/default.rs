@@ -374,22 +374,14 @@ impl Transform for Default {
             let _cond = { event.has_value("json.github_reviewed_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.github_reviewed_at") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.github_reviewed_at",
                         &date_str,
                         &["strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("github.security_advisory.github_reviewed_at", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.github_reviewed_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("github.security_advisory.github_reviewed_at", parsed)?;
                 }
             }
 
@@ -463,44 +455,28 @@ impl Transform for Default {
             let _cond = { event.has_value("json.nvd_published_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.nvd_published_at") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.nvd_published_at",
                         &date_str,
                         &["strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("github.security_advisory.nvd_published_at", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.nvd_published_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("github.security_advisory.nvd_published_at", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("json.published_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.published_at") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.published_at",
                         &date_str,
                         &["strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("github.security_advisory.published_at", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.published_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("github.security_advisory.published_at", parsed)?;
                 }
             }
 
@@ -533,20 +509,14 @@ impl Transform for Default {
             let _cond = { event.has_value("json.updated_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.updated_at") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.updated_at",
                         &date_str,
                         &["strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("github.security_advisory.updated_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.updated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("github.security_advisory.updated_at", parsed)?;
                 }
             }
 
@@ -560,22 +530,14 @@ impl Transform for Default {
             let _cond = { event.has_value("json.withdrawn_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.withdrawn_at") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "json.withdrawn_at",
                         &date_str,
                         &["strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("github.security_advisory.withdrawn_at", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.withdrawn_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("github.security_advisory.withdrawn_at", parsed)?;
                 }
             }
 

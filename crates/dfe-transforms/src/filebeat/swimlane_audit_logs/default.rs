@@ -305,15 +305,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("swimlane.audit_log.eventTime") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "swimlane.audit_log.eventTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "swimlane.audit_log.eventTime",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("swimlane");

@@ -218,7 +218,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_tmp.timestamp",
                     &date_str,
                     &[
                         "E MMM dd HH:mm:ss yyyy",
@@ -230,15 +231,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_tmp.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -252,7 +246,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             let _cond = { event.has_value("_tmp.timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.timestamp",
                         &date_str,
                         &[
                             "E MMM dd HH:mm:ss yyyy",
@@ -264,15 +259,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
             event.remove("_ingest.on_failure_message");
@@ -1356,17 +1344,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("_tmp.submit.timestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => {
-                            event.set("cisco_secure_email_gateway.log.submit.timestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.submit.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "_tmp.submit.timestamp",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("cisco_secure_email_gateway.log.submit.timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1398,17 +1383,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("_tmp.update.timestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => {
-                            event.set("cisco_secure_email_gateway.log.update.timestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.update.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "_tmp.update.timestamp",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("cisco_secure_email_gateway.log.update.timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2443,7 +2425,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.timestamp",
                         &date_str,
                         &[
                             "E MMM dd HH:mm:ss yyyy",
@@ -2455,15 +2438,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2479,7 +2455,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "_tmp.timestamp",
                                 &date_str,
                                 &[
                                     "E MMM dd HH:mm:ss yyyy",
@@ -2491,15 +2468,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_tmp.timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -2538,7 +2508,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("event.start") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "event.start",
                         &date_str,
                         &[
                             "E MMM dd HH:mm:ss yyyy",
@@ -2550,15 +2521,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "event.start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2571,7 +2535,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("event.start") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "event.start",
                                 &date_str,
                                 &[
                                     "E MMM dd HH:mm:ss yyyy",
@@ -2583,15 +2548,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => event.set("event.start", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "event.start".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("event.start", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -2631,7 +2589,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("event.end") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "event.end",
                         &date_str,
                         &[
                             "E MMM dd HH:mm:ss yyyy",
@@ -2643,15 +2602,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "event.end".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2664,7 +2616,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     // on_failure: 2 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("event.end") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "event.end",
                                 &date_str,
                                 &[
                                     "E MMM dd HH:mm:ss yyyy",
@@ -2676,15 +2629,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => event.set("event.end", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "event.end".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("event.end", parsed)?;
                         }
                         Ok(())
                     })() {

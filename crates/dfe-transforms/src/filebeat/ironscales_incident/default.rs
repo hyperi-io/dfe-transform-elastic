@@ -76,7 +76,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ironscales.incident.created") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ironscales.incident.created",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
@@ -84,15 +85,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("ironscales.incident.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ironscales.incident.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ironscales.incident.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -137,7 +131,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ironscales.incident.first_challenged_date")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ironscales.incident.first_challenged_date",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
@@ -145,17 +140,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("ironscales.incident.first_challenged_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ironscales.incident.first_challenged_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ironscales.incident.first_challenged_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -200,7 +186,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ironscales.incident.latest_email_date")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ironscales.incident.latest_email_date",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
@@ -208,17 +195,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("ironscales.incident.latest_email_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ironscales.incident.latest_email_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ironscales.incident.latest_email_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -263,7 +241,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("ironscales.incident.first_reported_date")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ironscales.incident.first_reported_date",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
@@ -271,17 +250,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("ironscales.incident.first_reported_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ironscales.incident.first_reported_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ironscales.incident.first_reported_date", parsed)?;
                     }
                     Ok(())
                 })() {

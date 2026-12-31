@@ -71,15 +71,9 @@ impl Transform for Default {
             if _cond {
                 // Begin nested pipeline: "firewall"
                 if let Some(date_str) = event.get_as_string("json.timestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.timestamp", &date_str, &["UNIX"], None, None)?;
+                    event.set("_tmp.timestamp", parsed)?;
                 }
                 let _cond = { event.get_str("json.src_ip") != Some("-") };
                 if _cond {
@@ -375,15 +369,14 @@ impl Transform for Default {
                 let _cond = { event.get_str("json.timestamp") != Some("-") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("json.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.timestamp",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_tmp.timestamp", parsed)?;
                     }
                 }
                 let _cond = { event.get_str("json.source_ip") != Some("-") };
@@ -619,15 +612,14 @@ impl Transform for Default {
                 };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("json.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_tmp.timestamp", parsed)?;
                     }
                 }
                 let _cond = { !event.has_value("_tmp.timestamp") };
@@ -648,20 +640,14 @@ impl Transform for Default {
                 let _cond = { !event.has_value("_tmp.timestamp") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("_tmp.syslog_timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_tmp.syslog_timestamp",
                             &date_str,
                             &["yyyy MM dd HH:mm:ss"],
                             event.get_str("json.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.syslog_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("_tmp.timestamp", parsed)?;
                     }
                 }
                 let _cond = { event.get_str("json.src_ip") != Some("-") };

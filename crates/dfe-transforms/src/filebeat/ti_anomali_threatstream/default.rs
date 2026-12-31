@@ -186,20 +186,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.added_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.added_at",
                             &date_str,
                             &["ISO8601", "strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("json.added_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.added_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("json.added_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -238,20 +232,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.deleted_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.deleted_at",
                             &date_str,
                             &["ISO8601", "strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("json.deleted_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.deleted_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("json.deleted_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -290,15 +278,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.date_first") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.date_first".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.date_first",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("threat.indicator.first_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -337,15 +324,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.date_last") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.date_last".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.date_last",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("threat.indicator.last_seen", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -75,15 +75,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("beyondinsight_password_safe.asset.last_update_date")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "beyondinsight_password_safe.asset.last_update_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "beyondinsight_password_safe.asset.last_update_date",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

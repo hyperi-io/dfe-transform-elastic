@@ -159,20 +159,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.Timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.Timestamp",
                             &date_str,
                             &["UNIX_MS", "ISO8601", "yyyy-MM-dd'T'HH:mm:ssZ"],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.Timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -225,7 +219,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.ConnectTimestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.ConnectTimestamp",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -237,16 +232,8 @@ impl Transform for Default {
                             ],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("cloudflare_logpush.spectrum_event.connect.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.ConnectTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("cloudflare_logpush.spectrum_event.connect.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -296,7 +283,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.DisconnectTimestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.DisconnectTimestamp",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -308,16 +296,8 @@ impl Transform for Default {
                             ],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("cloudflare_logpush.spectrum_event.disconnect.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.DisconnectTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("cloudflare_logpush.spectrum_event.disconnect.time", parsed)?;
                     }
                     Ok(())
                 })() {

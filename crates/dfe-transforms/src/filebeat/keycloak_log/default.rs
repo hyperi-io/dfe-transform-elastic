@@ -93,40 +93,28 @@ impl Transform for Default {
             let _cond = { event.has_value("event.timezone") && !event.has_value("json") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.timestamp",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss,SSS", "ISO8601"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { !event.has_value("event.timezone") && !event.has_value("json") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.timestamp",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss,SSS", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

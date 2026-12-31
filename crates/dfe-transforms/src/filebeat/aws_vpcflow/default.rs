@@ -179,15 +179,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("aws.vpcflow.end") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.vpcflow.end".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("aws.vpcflow.end", &date_str, &["UNIX"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -195,15 +189,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("aws.vpcflow.start") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.vpcflow.start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("aws.vpcflow.start", &date_str, &["UNIX"], None, None)?;
+                    event.set("event.start", parsed)?;
                 }
                 Ok(())
             })();
@@ -211,15 +199,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("aws.vpcflow.end") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "aws.vpcflow.end".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("aws.vpcflow.end", &date_str, &["UNIX"], None, None)?;
+                    event.set("event.end", parsed)?;
                 }
                 Ok(())
             })();

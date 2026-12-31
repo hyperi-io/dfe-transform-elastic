@@ -1591,15 +1591,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.epochtime") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("zscaler_zia.web.epochtime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.epochtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.epochtime", &date_str, &["UNIX"], None, None)?;
+                event.set("zscaler_zia.web.epochtime", parsed)?;
             }
             Ok(())
         })() {
@@ -2473,11 +2467,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.rename("json.ourlcat", "zscaler_zia.web.obfuscated.url.category")?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.ourlfilterrulelabel") {
         event.rename(
             "json.ourlfilterrulelabel",
@@ -2492,6 +2481,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.externalsslpolicyreason") {
         event.rename(
             "json.externalsslpolicyreason",
@@ -3487,7 +3481,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.time",
                     &date_str,
                     &[
                         "E MMM dd HH:mm:ss yyyy",
@@ -3497,15 +3492,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("zscaler_zia.web.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("zscaler_zia.web.time", parsed)?;
             }
             Ok(())
         })() {
@@ -3553,7 +3541,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.bypassedtime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.bypassedtime",
                     &date_str,
                     &[
                         "E MMM dd HH:mm:ss yyyy",
@@ -3563,15 +3552,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("zscaler_zia.web.bypassed.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.bypassedtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("zscaler_zia.web.bypassed.time", parsed)?;
             }
             Ok(())
         })() {

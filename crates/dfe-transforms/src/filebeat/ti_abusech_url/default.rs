@@ -68,20 +68,14 @@ impl Transform for Default {
             let _cond = { event.has_value("abusech.url.date_added") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.url.date_added") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "abusech.url.date_added",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss z", "yyyy-MM-dd HH:mm:ss Z"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.url.date_added".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
             }
 
@@ -91,40 +85,28 @@ impl Transform for Default {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.url.dateadded") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "abusech.url.dateadded",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss z", "yyyy-MM-dd HH:mm:ss Z"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.url.dateadded".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("abusech.url.last_online") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.url.last_online") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "abusech.url.last_online",
                         &date_str,
                         &["yyyy-MM-dd HH:mm:ss z", "yyyy-MM-dd HH:mm:ss Z"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.url.last_online".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.last_seen", parsed)?;
                 }
             }
 
@@ -227,15 +209,14 @@ impl Transform for Default {
             let _cond = { event.has_value("abusech.url.deleted_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.url.deleted_at") {
-                    match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                        Some(parsed) => event.set("abusech.url.deleted_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.url.deleted_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "abusech.url.deleted_at",
+                        &date_str,
+                        &["ISO8601", "UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("abusech.url.deleted_at", parsed)?;
                 }
             }
 

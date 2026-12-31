@@ -140,7 +140,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.storage.event.accurate_for_datetime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.storage.event.accurate_for_datetime",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -149,17 +150,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.storage.event.accurate_for_datetime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.storage.event.accurate_for_datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.storage.event.accurate_for_datetime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -215,7 +207,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.storage.accurate_for_datetime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.storage.accurate_for_datetime",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -224,17 +217,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.storage.accurate_for_datetime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.storage.accurate_for_datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.storage.accurate_for_datetime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -280,7 +264,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.storage.create_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.storage.create_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -289,15 +274,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.storage.create_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.storage.create_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.storage.create_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -351,7 +329,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.storage.creation_date") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.storage.creation_date",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -360,15 +339,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.storage.creation_date", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.storage.creation_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.storage.creation_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -422,7 +394,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.storage.fetch_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.storage.fetch_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -431,15 +404,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.storage.fetch_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.storage.fetch_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.storage.fetch_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -483,7 +449,8 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.storage.first_fetch_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.storage.first_fetch_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -492,17 +459,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.storage.first_fetch_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.storage.first_fetch_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.storage.first_fetch_time", parsed)?;
                     }
                     Ok(())
                 })() {

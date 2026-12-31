@@ -65,60 +65,56 @@ impl Transform for Default {
             let _cond = { event.has_value("github.code_scanning.created_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.code_scanning.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.code_scanning.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.code_scanning.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.code_scanning.created_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.code_scanning.created_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.code_scanning.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.code_scanning.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.code_scanning.updated_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.code_scanning.updated_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.code_scanning.updated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.code_scanning.updated_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("github.code_scanning.dismissed_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("github.code_scanning.dismissed_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                        Some(parsed) => event.set("github.code_scanning.dismissed_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "github.code_scanning.dismissed_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "github.code_scanning.dismissed_at",
+                        &date_str,
+                        &["ISO8601"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("github.code_scanning.dismissed_at", parsed)?;
                 }
             }
 

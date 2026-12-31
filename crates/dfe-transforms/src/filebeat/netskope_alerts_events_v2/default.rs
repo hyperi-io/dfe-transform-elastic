@@ -490,15 +490,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.breach_date") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX", "epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.breach_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.breach_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.breach_date",
+                    &date_str,
+                    &["ISO8601", "UNIX", "epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.breach_date", parsed)?;
             }
             Ok(())
         })() {
@@ -791,15 +790,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.conn_endtime") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX", "epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.conn_endtime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.conn_endtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.conn_endtime",
+                    &date_str,
+                    &["ISO8601", "UNIX", "epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.conn_endtime", parsed)?;
             }
             Ok(())
         })() {
@@ -841,15 +839,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.conn_starttime") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX", "epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.conn_starttime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.conn_starttime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.conn_starttime",
+                    &date_str,
+                    &["ISO8601", "UNIX", "epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.conn_starttime", parsed)?;
             }
             Ok(())
         })() {
@@ -2300,15 +2297,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.end_time") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.end_time",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2357,15 +2353,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.start_time") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.start_time",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2658,15 +2653,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.timestamp") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX", "epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.timestamp",
+                    &date_str,
+                    &["ISO8601", "UNIX", "epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -2708,15 +2702,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.alert_v2.modified_date") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX", "epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.alert_v2.modified_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.alert_v2.modified_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.alert_v2.modified_date",
+                    &date_str,
+                    &["ISO8601", "UNIX", "epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.alert_v2.modified_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2814,11 +2807,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("netskope.alert_v2.user_confidence_index") {
@@ -2934,6 +2922,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.userip") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -3647,15 +3640,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.events_v2.conn_endtime") {
-                match parse_date_out(&date_str, &["epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.events_v2.conn_endtime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.events_v2.conn_endtime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.events_v2.conn_endtime",
+                    &date_str,
+                    &["epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.events_v2.conn_endtime", parsed)?;
             }
             Ok(())
         })() {
@@ -3697,15 +3689,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.events_v2.conn_starttime") {
-                match parse_date_out(&date_str, &["epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.events_v2.conn_starttime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.events_v2.conn_starttime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.events_v2.conn_starttime",
+                    &date_str,
+                    &["epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.events_v2.conn_starttime", parsed)?;
             }
             Ok(())
         })() {
@@ -4403,15 +4394,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.events_v2.end_time") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("netskope.events_v2.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.events_v2.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.events_v2.end_time",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.events_v2.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5517,15 +5507,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.events_v2.start_time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("netskope.events_v2.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.events_v2.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.events_v2.start_time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.events_v2.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5574,15 +5563,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.events_v2.timestamp") {
-                match parse_date_out(&date_str, &["epoch_second"], None, None) {
-                    Some(parsed) => event.set("netskope.events_v2.timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.events_v2.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.events_v2.timestamp",
+                    &date_str,
+                    &["epoch_second"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.events_v2.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -5848,11 +5836,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("netskope.events_v2.useragent")
             && event.get_str("netskope.events_v2.useragent") != Some("")
@@ -5932,6 +5915,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("netskope.events_v2.userip") };
     if _cond {
         event.append_unique(

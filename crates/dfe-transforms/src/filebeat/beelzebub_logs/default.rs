@@ -86,30 +86,23 @@ impl Transform for Default {
             let _cond = { event.has_value("json.event.DateTime") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.event.DateTime") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.event.DateTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.event.DateTime",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { !event.has_value("json.event.DateTime") && event.has_value("json.time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.time") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.time", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

@@ -58,7 +58,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.id.time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.id.time",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -70,15 +71,8 @@ impl Transform for Default {
                             ],
                             Some("UTC"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.id.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1716,7 +1710,8 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("google_workspace.admin.EMAIL_LOG_SEARCH_END_DATE")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.EMAIL_LOG_SEARCH_END_DATE",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1728,18 +1723,11 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "google_workspace.admin.email.log_search_filter.end_date",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.EMAIL_LOG_SEARCH_END_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "google_workspace.admin.email.log_search_filter.end_date",
+                        parsed,
+                    )?;
                 }
             }
 
@@ -1748,7 +1736,8 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("google_workspace.admin.EMAIL_LOG_SEARCH_START_DATE")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.EMAIL_LOG_SEARCH_START_DATE",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1760,25 +1749,19 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "google_workspace.admin.email.log_search_filter.start_date",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.EMAIL_LOG_SEARCH_START_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "google_workspace.admin.email.log_search_filter.start_date",
+                        parsed,
+                    )?;
                 }
             }
 
             let _cond = { event.has_value("google_workspace.admin.BIRTHDATE") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("google_workspace.admin.BIRTHDATE") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.BIRTHDATE",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1790,17 +1773,8 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("google_workspace.admin.user.birthdate", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.BIRTHDATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("google_workspace.admin.user.birthdate", parsed)?;
                 }
             }
 
@@ -1809,7 +1783,8 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("google_workspace.admin.BEGIN_DATE_TIME")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.BEGIN_DATE_TIME",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1821,22 +1796,16 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.BEGIN_DATE_TIME".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("google_workspace.admin.START_DATE") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("google_workspace.admin.START_DATE") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.START_DATE",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1848,22 +1817,16 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.START_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("google_workspace.admin.END_DATE") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("google_workspace.admin.END_DATE") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.END_DATE",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1875,15 +1838,8 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.END_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 
@@ -1891,7 +1847,8 @@ impl Transform for Default {
             if _cond {
                 if let Some(date_str) = event.get_as_string("google_workspace.admin.END_DATE_TIME")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "google_workspace.admin.END_DATE_TIME",
                         &date_str,
                         &[
                             "ISO8601",
@@ -1903,15 +1860,8 @@ impl Transform for Default {
                         ],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "google_workspace.admin.END_DATE_TIME".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 

@@ -72,15 +72,14 @@ impl Transform for ReconNotificationSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.MatchedTimestamp") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.MatchedTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.MatchedTimestamp",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 
@@ -92,15 +91,14 @@ impl Transform for ReconNotificationSummary {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.MatchedTimestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.MatchedTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.MatchedTimestamp",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 
@@ -113,15 +111,14 @@ impl Transform for ReconNotificationSummary {
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ItemPostedTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ItemPostedTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ItemPostedTimestamp",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 
@@ -134,15 +131,14 @@ impl Transform for ReconNotificationSummary {
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.ItemPostedTimestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.ItemPostedTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.ItemPostedTimestamp",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
             }
 

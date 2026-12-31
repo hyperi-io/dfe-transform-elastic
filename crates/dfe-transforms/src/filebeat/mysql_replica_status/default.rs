@@ -215,7 +215,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("sql.metrics.string.last_io_error_timestamp")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "sql.metrics.string.last_io_error_timestamp",
                             &date_str,
                             &[
                                 "yyMMdd HH:mm:ss",
@@ -227,17 +228,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("mysql.replica_status.last_error.io.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "sql.metrics.string.last_io_error_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("mysql.replica_status.last_error.io.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -284,7 +276,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("sql.metrics.string.last_sql_error_timestamp")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "sql.metrics.string.last_sql_error_timestamp",
                             &date_str,
                             &[
                                 "yyMMdd HH:mm:ss",
@@ -296,16 +289,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("mysql.replica_status.last_error.sql.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "sql.metrics.string.last_sql_error_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("mysql.replica_status.last_error.sql.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -68,15 +68,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("jamf_protect.alerts.input.match.event.timestamp")
                 {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "jamf_protect.alerts.input.match.event.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "jamf_protect.alerts.input.match.event.timestamp",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -637,15 +636,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("jamf_protect.alerts.input.match.event.timestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("process.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "jamf_protect.alerts.input.match.event.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "jamf_protect.alerts.input.match.event.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("process.start", parsed)?;
                     }
                 }
                 // End nested pipeline: "gpunifiedlogevent"

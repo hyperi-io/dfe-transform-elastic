@@ -43,15 +43,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cif3.firsttime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cif3.firsttime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cif3.firsttime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("threat.indicator.first_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -90,15 +89,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cif3.lasttime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cif3.lasttime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cif3.lasttime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("threat.indicator.last_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -617,15 +615,14 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("cif3.deleted_at") {
-                    match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                        Some(parsed) => event.set("cif3.deleted_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cif3.deleted_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "cif3.deleted_at",
+                        &date_str,
+                        &["ISO8601", "UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("cif3.deleted_at", parsed)?;
                 }
                 Ok(())
             })() {

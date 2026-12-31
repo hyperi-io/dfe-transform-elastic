@@ -67,15 +67,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("goflow2.time_flow_start_ns") {
-                match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "goflow2.time_flow_start_ns".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "goflow2.time_flow_start_ns",
+                    &date_str,
+                    &["UNIX_MS"],
+                    Some("UTC"),
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             let _cond =

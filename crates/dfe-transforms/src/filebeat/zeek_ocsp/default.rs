@@ -83,15 +83,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.ocsp.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.ocsp.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.ocsp.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.ocsp.ts");
@@ -99,45 +98,42 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.ocsp.revoke.date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ocsp.revoke.date") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.ocsp.revoke.date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ocsp.revoke.date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.ocsp.revoke.date",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.ocsp.revoke.date", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.ocsp.update.this") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ocsp.update.this") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.ocsp.update.this", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ocsp.update.this".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.ocsp.update.this",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.ocsp.update.this", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.ocsp.update.next") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.ocsp.update.next") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.ocsp.update.next", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.ocsp.update.next".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.ocsp.update.next",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.ocsp.update.next", parsed)?;
                 }
             }
 

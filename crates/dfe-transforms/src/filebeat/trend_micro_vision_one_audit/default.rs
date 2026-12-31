@@ -93,21 +93,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.audit.logged_date_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.audit.logged_date_time",
                             &date_str,
                             &["ISO8601", "yyyy-MM-dd HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("trend_micro_vision_one.audit.logged_date_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.audit.logged_date_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.audit.logged_date_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -152,21 +145,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.audit.ingested_date_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.audit.ingested_date_time",
                             &date_str,
                             &["ISO8601", "yyyy-MM-dd HH:mm:ss"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("trend_micro_vision_one.audit.ingested_date_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.audit.ingested_date_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.audit.ingested_date_time", parsed)?;
                     }
                     Ok(())
                 })() {

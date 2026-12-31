@@ -111,15 +111,14 @@ impl Transform for Default {
             let _cond = { event.has_value("tencent_cloud.clb.time_local") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("tencent_cloud.clb.time_local") {
-                    match parse_date_out(&date_str, &["dd/MMM/yyyy:HH:mm:ss Z"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "tencent_cloud.clb.time_local".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "tencent_cloud.clb.time_local",
+                        &date_str,
+                        &["dd/MMM/yyyy:HH:mm:ss Z"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

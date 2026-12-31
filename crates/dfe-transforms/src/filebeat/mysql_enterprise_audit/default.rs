@@ -392,15 +392,14 @@ impl Transform for Default {
             let _cond = { event.has_value("mysqlenterprise.audit.timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("mysqlenterprise.audit.timestamp") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "mysqlenterprise.audit.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "mysqlenterprise.audit.timestamp",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

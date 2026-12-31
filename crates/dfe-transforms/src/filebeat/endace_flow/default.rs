@@ -439,15 +439,14 @@ impl Transform for Default {
                     { event.has_value("event.start") && event.get_str("event.start") != Some("") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("event.start") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, Some("epoch_millis")) {
-                            Some(parsed) => event.set("_conf.event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "event.start".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "event.start",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            Some("epoch_millis"),
+                        )?;
+                        event.set("_conf.event.start", parsed)?;
                     }
                 }
                 let _cond = {
@@ -469,15 +468,14 @@ impl Transform for Default {
                     { event.has_value("event.end") && event.get_str("event.end") != Some("") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("event.end") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, Some("epoch_millis")) {
-                            Some(parsed) => event.set("_conf.event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "event.end".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "event.end",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            Some("epoch_millis"),
+                        )?;
+                        event.set("_conf.event.end", parsed)?;
                     }
                 }
                 let _cond = {

@@ -206,22 +206,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cato_networks.audit.change.After.from") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.from",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("cato_networks.audit.change.After.fromDate", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.change.After.from".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cato_networks.audit.change.After.fromDate", parsed)?;
             }
             Ok(())
         })();
@@ -1926,24 +1918,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("cato_networks.audit.change.After.role.creationDateMilliseconds")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.role.creationDateMilliseconds",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.role.creationDateMilliseconds",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.change.After.role.creationDateMilliseconds"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.role.creationDateMilliseconds",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2840,11 +2825,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cato_networks.audit.change.After.siteConnType.supportMultiTunnelMode") {
@@ -2900,6 +2880,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cato_networks.audit.change.After.siteConnType.supportSiteRecovery") {
@@ -2966,23 +2951,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "cato_networks.audit.change.After.siteProfile.creationDateMilliseconds",
             ) {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.siteProfile.creationDateMilliseconds",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.siteProfile.creationDateMilliseconds",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "cato_networks.audit.change.After.siteProfile.creationDateMilliseconds".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.siteProfile.creationDateMilliseconds",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3066,23 +3045,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "cato_networks.audit.change.After.siteUsage.creationDateMilliseconds",
             ) {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.siteUsage.creationDateMilliseconds",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.siteUsage.creationDateMilliseconds",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "cato_networks.audit.change.After.siteUsage.creationDateMilliseconds".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.siteUsage.creationDateMilliseconds",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3276,23 +3249,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cato_networks.audit.change.After.siteUsage.startDate")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.siteUsage.startDate",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.siteUsage.startDate",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.change.After.siteUsage.startDate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.siteUsage.startDate",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3555,15 +3522,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "cato_networks.audit.change.After.socketConnectionConfiguration.creationDate",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("cato_networks.audit.change.After.socketConnectionConfiguration.creationDate", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cato_networks.audit.change.After.socketConnectionConfiguration.creationDate".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.socketConnectionConfiguration.creationDate",
+                    &date_str,
+                    &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.socketConnectionConfiguration.creationDate",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3610,15 +3579,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cato_networks.audit.change.After.socketConnectionConfiguration.creationDateMilliseconds") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("cato_networks.audit.change.After.socketConnectionConfiguration.creationDateMilliseconds", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cato_networks.audit.change.After.socketConnectionConfiguration.creationDateMilliseconds".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error("cato_networks.audit.change.After.socketConnectionConfiguration.creationDateMilliseconds", &date_str, &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"], None, None)?;
+                    event.set("cato_networks.audit.change.After.socketConnectionConfiguration.creationDateMilliseconds", parsed)?;
                 }
             Ok(())
         })() {
@@ -3704,15 +3666,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "cato_networks.audit.change.After.socketConnectionConfiguration.lastModified",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("cato_networks.audit.change.After.socketConnectionConfiguration.lastModified", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cato_networks.audit.change.After.socketConnectionConfiguration.lastModified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.socketConnectionConfiguration.lastModified",
+                    &date_str,
+                    &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.socketConnectionConfiguration.lastModified",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4064,24 +4028,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cato_networks.audit.change.After.socketInterface.creationDate")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.socketInterface.creationDate",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.socketInterface.creationDate",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.change.After.socketInterface.creationDate"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.socketInterface.creationDate",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4131,23 +4088,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "cato_networks.audit.change.After.socketInterface.creationDateMilliseconds",
             ) {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.socketInterface.creationDateMilliseconds",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.socketInterface.creationDateMilliseconds",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "cato_networks.audit.change.After.socketInterface.creationDateMilliseconds".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.socketInterface.creationDateMilliseconds",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4287,24 +4238,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cato_networks.audit.change.After.socketInterface.lastModified")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.socketInterface.lastModified",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cato_networks.audit.change.After.socketInterface.lastModified",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.change.After.socketInterface.lastModified"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "cato_networks.audit.change.After.socketInterface.lastModified",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4814,22 +4758,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cato_networks.audit.change.After.startDate")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.change.After.startDate",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("cato_networks.audit.change.After.startDate", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.change.After.startDate".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cato_networks.audit.change.After.startDate", parsed)?;
             }
             Ok(())
         })() {
@@ -5034,20 +4970,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cato_networks.audit.creation_date") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.creation_date",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("cato_networks.audit.creation_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.creation_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cato_networks.audit.creation_date", parsed)?;
             }
             Ok(())
         })() {
@@ -5098,20 +5028,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cato_networks.audit.insertion_date") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cato_networks.audit.insertion_date",
                     &date_str,
                     &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("cato_networks.audit.insertion_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cato_networks.audit.insertion_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cato_networks.audit.insertion_date", parsed)?;
             }
             Ok(())
         })() {
@@ -5171,101 +5095,40 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.allowedUpdatableItems")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.allowedUpdatableItems",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "convert_change_After_allowedUpdatableItems_creationDateMilliseconds_to_date")?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "convert_change_After_allowedUpdatableItems_creationDateMilliseconds_to_date")?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.allowedUpdatableItems",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5336,104 +5199,43 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.adminRoles")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_change_After_adminRoles_creationDateMilliseconds_to_date",
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.adminRoles",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_change_After_adminRoles_creationDateMilliseconds_to_date",
+                    )?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.adminRoles",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5498,114 +5300,49 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("cato_networks.audit.change.After.adminRoles")
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.adminRoles")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.role.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event
-                                    .set("_ingest._value.role.creationDateMilliseconds", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.role.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "convert_change_After_adminRoles_role_creationDateMilliseconds_to_date",
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.adminRoles",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.role.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.role.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.role.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.role.creationDateMilliseconds", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "convert_change_After_adminRoles_role_creationDateMilliseconds_to_date",
+                    )?;
+                    event.remove("_ingest._value.role.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.adminRoles",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -5924,106 +5661,50 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.allowedItems")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_change_After_allowedItems_creationDateMilliseconds",
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.allowedItems",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_change_After_allowedItems_creationDateMilliseconds",
+                    )?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.allowedItems",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("cato_networks.audit.change.After.allowedItems")
@@ -6092,102 +5773,39 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.from").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "cato_networks.audit.change.After.from", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) =
+                    event.get_as_string("_ingest._value.creationDateMilliseconds")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.creationDateMilliseconds",
+                        &date_str,
+                        &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_change_After_from_creationDateMilliseconds",
-                        )?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "cato_networks.audit.change.After.from",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_change_After_from_creationDateMilliseconds",
                 )?;
+                event.remove("_ingest._value.creationDateMilliseconds");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
 
     let _cond = {
@@ -6254,104 +5872,43 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.permissions")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_change_After_creationDateMilliseconds",
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.permissions",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_change_After_creationDateMilliseconds",
+                    )?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.permissions",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -6422,88 +5979,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.creationDate") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDate",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.creationDate", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.creationDate") {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.creationDate", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDate".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketInterfaces_creationDate")?;
-                        event.remove("_ingest._value.creationDate");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketInterfaces_creationDate")?;
+                    event.remove("_ingest._value.creationDate");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -6512,92 +6019,40 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketInterfaces_creationDateMilliseconds")?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketInterfaces_creationDateMilliseconds")?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -6729,88 +6184,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.lastModified") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.lastModified",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.lastModified", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.lastModified") {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.lastModified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.lastModified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketInterfaces_lastModified")?;
-                        event.remove("_ingest._value.lastModified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketInterfaces_lastModified")?;
+                    event.remove("_ingest._value.lastModified");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("cato_networks.audit.change.After.socketConnectionConfiguration.socketInterfaces", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -7376,198 +6781,96 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 2 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.creationDate") {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.creationDate", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDate".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketsSettings_primary_links_creationDate")?;
-                        event.remove("_ingest._value.creationDate");
-                        event.append(
-                            "error.message",
-                            json!(format!(
-                                "Processor {} with tag {} in pipeline {} failed with message: {}",
-                                event
-                                    .get("_ingest.on_failure_processor_type")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_processor_tag")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_pipeline")
-                                    .map_or_else(String::new, template_to_string),
-                                event
-                                    .get("_ingest.on_failure_message")
-                                    .map_or_else(String::new, template_to_string)
-                            )),
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links",
+            |event| {
+                // on_failure: 2 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.creationDate") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDate",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.creationDate", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketsSettings_primary_links_creationDate")?;
+                    event.remove("_ingest._value.creationDate");
+                    event.append(
+                        "error.message",
+                        json!(format!(
+                            "Processor {} with tag {} in pipeline {} failed with message: {}",
+                            event
+                                .get("_ingest.on_failure_processor_type")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_processor_tag")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_pipeline")
+                                .map_or_else(String::new, template_to_string),
+                            event
+                                .get("_ingest.on_failure_message")
+                                .map_or_else(String::new, template_to_string)
+                        )),
+                    )?;
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
         event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketsSettings_primary_links_creationDateMilliseconds")?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketsSettings_primary_links_creationDateMilliseconds")?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -7693,88 +6996,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.lastModified") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.lastModified",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.lastModified", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.lastModified") {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.lastModified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.lastModified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketsSettings_primary_links_lastModified")?;
-                        event.remove("_ingest._value.lastModified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set("_ingest.on_failure_processor_tag", "date_change_After_socketConnectionConfiguration_socketsSettings_primary_links_lastModified")?;
+                    event.remove("_ingest._value.lastModified");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links", if keyed { Value::Object(fields) } else { Value::Array(list) })?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -7834,11 +7087,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.get("cato_networks.audit.change.After.socketConnectionConfiguration.socketsSettings.primary.links").is_some_and(|v| v.is_array())
     };
@@ -8487,100 +7735,41 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.socketsSettings.primary.links")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.creationDate") {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.creationDate", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDate".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_change_After_socketsSettings_primary_links_creationDate",
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketsSettings.primary.links",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.creationDate") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDate",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.creationDate");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.creationDate", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_change_After_socketsSettings_primary_links_creationDate",
+                    )?;
+                    event.remove("_ingest._value.creationDate");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.socketsSettings.primary.links",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -8589,101 +7778,43 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.socketsSettings.primary.links")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketsSettings.primary.links",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) =
+                        event.get_as_string("_ingest._value.creationDateMilliseconds")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.creationDateMilliseconds",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.creationDateMilliseconds", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.creationDateMilliseconds")
-                        {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.creationDateMilliseconds", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.creationDateMilliseconds".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set("_ingest.on_failure_processor_tag", "date_change_After_socketsSettings_primary_links_creationDateMilliseconds")?;
-                        event.remove("_ingest._value.creationDateMilliseconds");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_change_After_socketsSettings_primary_links_creationDateMilliseconds",
+                    )?;
+                    event.remove("_ingest._value.creationDateMilliseconds");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.socketsSettings.primary.links",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -8815,100 +7946,41 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("cato_networks.audit.change.After.socketsSettings.primary.links")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.lastModified") {
-                            match parse_date_out(
-                                &date_str,
-                                &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
-                                None,
-                                None,
-                            ) {
-                                Some(parsed) => event.set("_ingest._value.lastModified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.lastModified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_change_After_socketsSettings_primary_links_lastModified",
+        foreach_array(
+            event,
+            "cato_networks.audit.change.After.socketsSettings.primary.links",
+            |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.lastModified") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.lastModified",
+                            &date_str,
+                            &["UNIX_MS", "MMM d, yyyy h:mm:ss a", "ISO8601"],
+                            None,
+                            None,
                         )?;
-                        event.remove("_ingest._value.lastModified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
+                        event.set("_ingest._value.lastModified", parsed)?;
                     }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.set(
+                        "_ingest.on_failure_processor_tag",
+                        "date_change_After_socketsSettings_primary_links_lastModified",
+                    )?;
+                    event.remove("_ingest._value.lastModified");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                         event.remove("_ingest");
                     }
                 }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "cato_networks.audit.change.After.socketsSettings.primary.links",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -9234,6 +8306,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("cato_networks.audit.change.After.socketsSettings.primary.links")

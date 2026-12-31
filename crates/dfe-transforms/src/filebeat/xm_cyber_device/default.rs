@@ -131,15 +131,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("xm_cyber.device.last_scan") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("xm_cyber.device.last_scan", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "xm_cyber.device.last_scan".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "xm_cyber.device.last_scan",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("xm_cyber.device.last_scan", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -183,17 +182,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("xm_cyber.device.last_compromised")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("xm_cyber.device.last_compromised", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "xm_cyber.device.last_compromised".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "xm_cyber.device.last_compromised",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("xm_cyber.device.last_compromised", parsed)?;
                     }
                     Ok(())
                 })() {

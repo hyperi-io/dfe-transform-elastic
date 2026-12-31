@@ -45,15 +45,14 @@ impl Transform for Default {
             event.set("threat.indicator.marking.tlp", json!("WHITE"))?;
 
             if let Some(date_str) = event.get_as_string("maltiverse.blacklist.last_seen") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "maltiverse.blacklist.last_seen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "maltiverse.blacklist.last_seen",
+                    &date_str,
+                    &["yyyy-MM-dd HH:mm:ss"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             let _cond = { event.get_str("maltiverse.type") == Some("ip") };
@@ -113,15 +112,14 @@ impl Transform for Default {
             let _cond = { event.has_value("maltiverse.blacklist.first_seen") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("maltiverse.blacklist.first_seen") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("maltiverse.blacklist.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "maltiverse.blacklist.first_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "maltiverse.blacklist.first_seen",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("maltiverse.blacklist.first_seen", parsed)?;
                 }
             }
 
@@ -132,15 +130,14 @@ impl Transform for Default {
             let _cond = { event.has_value("maltiverse.blacklist.last_seen") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("maltiverse.blacklist.last_seen") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("maltiverse.blacklist.last_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "maltiverse.blacklist.last_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "maltiverse.blacklist.last_seen",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("maltiverse.blacklist.last_seen", parsed)?;
                 }
             }
 
@@ -172,60 +169,56 @@ impl Transform for Default {
             let _cond = { event.has_value("maltiverse.asn_date") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("maltiverse.asn_date") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("maltiverse.asn_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "maltiverse.asn_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "maltiverse.asn_date",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("maltiverse.asn_date", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("maltiverse.creation_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("maltiverse.creation_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("maltiverse.creation_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "maltiverse.creation_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "maltiverse.creation_time",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("maltiverse.creation_time", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("maltiverse.modification_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("maltiverse.modification_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("maltiverse.modification_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "maltiverse.modification_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "maltiverse.modification_time",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("maltiverse.modification_time", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("maltiverse.last_online_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("maltiverse.last_online_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("maltiverse.last_online_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "maltiverse.last_online_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "maltiverse.last_online_time",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("maltiverse.last_online_time", parsed)?;
                 }
             }
 

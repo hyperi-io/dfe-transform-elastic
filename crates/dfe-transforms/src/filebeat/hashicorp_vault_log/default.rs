@@ -41,15 +41,14 @@ impl Transform for Default {
                 // Begin nested pipeline: "json"
                 parse_json_field(event, "event.original", "hashicorp_vault.log")?;
                 if let Some(date_str) = event.get_as_string("hashicorp_vault.log.@timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "hashicorp_vault.log.@timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "hashicorp_vault.log.@timestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 event.remove("hashicorp_vault.log.@timestamp");
                 if event.has_value("hashicorp_vault.log.@level") {

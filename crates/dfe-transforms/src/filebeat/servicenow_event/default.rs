@@ -72,20 +72,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_9(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_10(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -508,7 +494,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.activity_due.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.activity_due.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -531,17 +518,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.activity_due.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.activity_due.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.activity_due.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -590,7 +568,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.activity_due.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.activity_due.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -613,17 +592,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.activity_due.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.activity_due.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.activity_due.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -670,7 +640,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.activity_due.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.activity_due.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -693,15 +664,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.activity_due.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.activity_due.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.activity_due.value", parsed)?;
             }
             Ok(())
         })() {
@@ -748,7 +712,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.activity_due.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.activity_due.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -770,15 +735,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.activity_due.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.activity_due.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.activity_due.value", parsed)?;
             }
             Ok(())
         })() {
@@ -827,7 +785,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.last_review_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_review_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -850,17 +809,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.last_review_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_review_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_review_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -909,7 +859,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.last_review_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_review_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -932,17 +883,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.last_review_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_review_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_review_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -989,7 +931,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.last_review_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_review_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1012,15 +955,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.last_review_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_review_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_review_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -1067,7 +1003,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.last_review_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_review_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1089,15 +1026,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.last_review_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_review_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_review_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -1153,7 +1083,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.assigned.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.assigned.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1176,15 +1107,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.assigned.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.assigned.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.assigned.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -1231,7 +1155,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.assigned.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.assigned.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1254,15 +1179,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.assigned.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.assigned.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.assigned.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -1309,7 +1227,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.assigned.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.assigned.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1332,15 +1251,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.assigned.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.assigned.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.assigned.value", parsed)?;
             }
             Ok(())
         })() {
@@ -1384,7 +1296,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.assigned.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.assigned.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1406,15 +1319,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.assigned.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.assigned.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.assigned.value", parsed)?;
             }
             Ok(())
         })() {
@@ -1613,7 +1519,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.attested_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.attested_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1636,17 +1543,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.attested_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.attested_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.attested_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -1695,7 +1593,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.attested_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.attested_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1718,17 +1617,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.attested_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.attested_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.attested_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -1775,7 +1665,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.attested_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.attested_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1798,15 +1689,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.attested_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.attested_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.attested_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -1853,7 +1737,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.attested_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.attested_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1875,15 +1760,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.attested_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.attested_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.attested_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -1931,7 +1809,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.business_duration.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.business_duration.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -1954,17 +1833,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.business_duration.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.business_duration.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.business_duration.value", parsed)?;
             }
             Ok(())
         })() {
@@ -2012,7 +1882,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.business_duration.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.business_duration.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -2034,17 +1905,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.business_duration.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.business_duration.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.business_duration.value", parsed)?;
             }
             Ok(())
         })() {
@@ -2092,7 +1954,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.calendar_duration.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.calendar_duration.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -2115,17 +1978,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.calendar_duration.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.calendar_duration.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.calendar_duration.value", parsed)?;
             }
             Ok(())
         })() {
@@ -2173,7 +2027,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.calendar_duration.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.calendar_duration.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -2195,17 +2050,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.calendar_duration.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.calendar_duration.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.calendar_duration.value", parsed)?;
             }
             Ok(())
         })() {
@@ -3077,7 +2923,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.closed_at.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3100,17 +2947,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.closed_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.closed_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.closed_at.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -3158,7 +2996,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.closed_at.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3181,17 +3020,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.closed_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.closed_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.closed_at.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -3229,11 +3059,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.closed_at.value")
             && event.get_str("servicenow.event.closed_at.value") != Some("")
@@ -3243,7 +3068,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.closed_at.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3266,15 +3092,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.closed_at.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.closed_at.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.closed_at.value", parsed)?;
             }
             Ok(())
         })() {
@@ -3318,7 +3137,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.closed_at.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.closed_at.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3340,15 +3160,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.closed_at.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.closed_at.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.closed_at.value", parsed)?;
             }
             Ok(())
         })() {
@@ -3572,7 +3385,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.delivery_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.delivery_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3595,17 +3409,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.delivery_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.delivery_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.delivery_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -3643,6 +3448,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.delivery_date.display_value")
             && event.get_str("servicenow.event.delivery_date.display_value") != Some("")
@@ -3654,7 +3464,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.delivery_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.delivery_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3677,17 +3488,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.delivery_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.delivery_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.delivery_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -3734,7 +3536,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.delivery_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.delivery_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3757,15 +3560,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.delivery_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.delivery_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.delivery_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -3812,7 +3608,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.delivery_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.delivery_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -3834,15 +3631,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.delivery_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.delivery_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.delivery_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -3977,7 +3767,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.end_date.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.end_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4000,15 +3791,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.end_date.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.end_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.end_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -4055,7 +3839,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.end_date.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.end_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4078,15 +3863,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.end_date.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.end_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.end_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -4133,7 +3911,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.end_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.end_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4156,15 +3935,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.end_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.end_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.end_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -4208,7 +3980,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.end_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.end_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4230,15 +4003,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.end_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.end_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.end_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -4397,7 +4163,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.first_discovered.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.first_discovered.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4420,17 +4187,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.first_discovered.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.first_discovered.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.first_discovered.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -4479,7 +4237,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.first_discovered.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.first_discovered.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4502,17 +4261,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.first_discovered.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.first_discovered.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.first_discovered.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -4559,7 +4309,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.first_discovered.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.first_discovered.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4582,15 +4333,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.first_discovered.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.first_discovered.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.first_discovered.value", parsed)?;
             }
             Ok(())
         })() {
@@ -4637,7 +4381,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.first_discovered.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.first_discovered.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -4659,15 +4404,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.first_discovered.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.first_discovered.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.first_discovered.value", parsed)?;
             }
             Ok(())
         })() {
@@ -5244,7 +4982,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.last_discovered.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_discovered.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -5267,17 +5006,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.last_discovered.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_discovered.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_discovered.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -5326,7 +5056,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.last_discovered.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_discovered.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -5349,17 +5080,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.last_discovered.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_discovered.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_discovered.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -5406,7 +5128,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.last_discovered.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_discovered.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -5429,15 +5152,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.last_discovered.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_discovered.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_discovered.value", parsed)?;
             }
             Ok(())
         })() {
@@ -5484,7 +5200,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.last_discovered.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.last_discovered.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -5506,15 +5223,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.last_discovered.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.last_discovered.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.last_discovered.value", parsed)?;
             }
             Ok(())
         })() {
@@ -5949,7 +5659,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.opened_at.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.opened_at.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -5972,17 +5683,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.opened_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.opened_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.opened_at.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -6030,7 +5732,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.opened_at.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.opened_at.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -6053,17 +5756,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.opened_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.opened_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.opened_at.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -6110,7 +5804,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.opened_at.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.opened_at.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -6133,15 +5828,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.opened_at.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.opened_at.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.opened_at.value", parsed)?;
             }
             Ok(())
         })() {
@@ -6185,7 +5873,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.opened_at.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.opened_at.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -6207,15 +5896,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.opened_at.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.opened_at.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.opened_at.value", parsed)?;
             }
             Ok(())
         })() {
@@ -6267,7 +5949,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.work_end.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_end.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -6290,15 +5973,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_end.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_end.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.work_end.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -6345,7 +6021,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.work_end.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_end.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -6368,15 +6045,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_end.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_end.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.work_end.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -6414,1101 +6084,1005 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    let _cond = {
+        event.has_value("servicenow.event.work_end.value")
+            && event.get_str("servicenow.event.work_end.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_end.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.work_end.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
+            event.remove("servicenow.event.work_end.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_end.value")
+            && event.get_str("servicenow.event.work_end.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_end.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.work_end.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
+            event.remove("servicenow.event.work_end.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.display_value")
+            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.approval_set.display_value")
+            {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.approval_set.display_value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                )?;
+                event.set("servicenow.event.approval_set.display_value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_display_value",
+            )?;
+            event.remove("servicenow.event.approval_set.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.display_value")
+            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) =
+                event.get_as_string("servicenow.event.approval_set.display_value")
+            {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.approval_set.display_value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                )?;
+                event.set("servicenow.event.approval_set.display_value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_display_value",
+            )?;
+            event.remove("servicenow.event.approval_set.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.value")
+            && event.get_str("servicenow.event.approval_set.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.approval_set.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.approval_set.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_value",
+            )?;
+            event.remove("servicenow.event.approval_set.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.approval_set.value")
+            && event.get_str("servicenow.event.approval_set.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.approval_set.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.approval_set.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_approval_set_value",
+            )?;
+            event.remove("servicenow.event.approval_set.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.display_value")
+            && event.get_str("servicenow.event.work_start.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
+            {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_start.display_value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                )?;
+                event.set("servicenow.event.work_start.display_value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_work_start_display_value",
+            )?;
+            event.remove("servicenow.event.work_start.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.display_value")
+            && event.get_str("servicenow.event.work_start.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
+            {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_start.display_value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                )?;
+                event.set("servicenow.event.work_start.display_value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_work_start_display_value",
+            )?;
+            event.remove("servicenow.event.work_start.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.value")
+            && event.get_str("servicenow.event.work_start.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_start.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.work_start.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
+            event.remove("servicenow.event.work_start.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.work_start.value")
+            && event.get_str("servicenow.event.work_start.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.work_start.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.work_start.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
+            event.remove("servicenow.event.work_start.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.display_value")
+            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
+            {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.follow_up.display_value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                )?;
+                event.set("servicenow.event.follow_up.display_value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_follow_up_display_value",
+            )?;
+            event.remove("servicenow.event.follow_up.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.display_value")
+            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
+            {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.follow_up.display_value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "yyyy-MM-dd hh:mm:ss a",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    event.get_str("event.timezone"),
+                    None,
+                )?;
+                event.set("servicenow.event.follow_up.display_value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set(
+                "_ingest.on_failure_processor_tag",
+                "date_follow_up_display_value",
+            )?;
+            event.remove("servicenow.event.follow_up.display_value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.value")
+            && event.get_str("servicenow.event.follow_up.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("ddMM")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.follow_up.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "dd-MM-yyyy H:mm:ss",
+                        "dd-MM-yyyy HH:mm:ss",
+                        "dd-MM-yyyy",
+                        "dd/MM/yyyy H:mm:ss",
+                        "dd/MM/yyyy HH:mm:ss",
+                        "dd/MM/yyyy",
+                        "dd/MM/yy H:mm:ss",
+                        "dd/MM/yy HH:mm:ss",
+                        "dd/MM/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                        "yyyy-MM-dd hh:mm:ss a",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.follow_up.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
+            event.remove("servicenow.event.follow_up.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
+    let _cond = {
+        event.has_value("servicenow.event.follow_up.value")
+            && event.get_str("servicenow.event.follow_up.value") != Some("")
+            && event.get_str("_conf.date_format_preference") == Some("MMdd")
+    };
+    if _cond {
+        // on_failure: 2 handler(s)
+        if let Err(err) = (|| -> Result<()> {
+            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
+                let parsed = parse_date_or_error(
+                    "servicenow.event.follow_up.value",
+                    &date_str,
+                    &[
+                        "yyyy-MM-dd H:mm:ss",
+                        "yyyy-MM-dd HH:mm:ss",
+                        "yyyy-MM-dd",
+                        "ISO8601",
+                        "MM-dd-yyyy H:mm:ss",
+                        "MM-dd-yyyy HH:mm:ss",
+                        "MM-dd-yyyy",
+                        "MM/dd/yyyy H:mm:ss",
+                        "MM/dd/yyyy HH:mm:ss",
+                        "MM/dd/yyyy",
+                        "MM/dd/yy H:mm:ss",
+                        "MM/dd/yy HH:mm:ss",
+                        "MM/dd/yy",
+                        "dd.MM.yyyy H:mm:ss",
+                        "dd.MM.yyyy HH:mm:ss",
+                        "dd.MM.yyyy",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("servicenow.event.follow_up.value", parsed)?;
+            }
+            Ok(())
+        })() {
+            event.set("_ingest.on_failure_message", err.to_string())?;
+            event.set("_ingest.on_failure_processor_type", "date")?;
+            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
+            event.remove("servicenow.event.follow_up.value");
+            event.append(
+                "error.message",
+                json!(format!(
+                    "Processor {} with tag {} in pipeline {} failed with message: {}",
+                    event
+                        .get("_ingest.on_failure_processor_type")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_processor_tag")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_pipeline")
+                        .map_or_else(String::new, template_to_string),
+                    event
+                        .get("_ingest.on_failure_message")
+                        .map_or_else(String::new, template_to_string)
+                )),
+            )?;
+            event.remove("_ingest.on_failure_message");
+            event.remove("_ingest.on_failure_processor_type");
+            event.remove("_ingest.on_failure_processor_tag");
+            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                event.remove("_ingest");
+            }
+        }
+    }
+
     *ran_to_end = true;
     Ok(TransformResult::Continue)
 }
 
 fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
-    let _cond = {
-        event.has_value("servicenow.event.work_end.value")
-            && event.get_str("servicenow.event.work_end.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_end.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_end.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
-            event.remove("servicenow.event.work_end.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_end.value")
-            && event.get_str("servicenow.event.work_end.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_end.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_end.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_end.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_end_value")?;
-            event.remove("servicenow.event.work_end.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.display_value")
-            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.approval_set.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.approval_set.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_display_value",
-            )?;
-            event.remove("servicenow.event.approval_set.display_value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.display_value")
-            && event.get_str("servicenow.event.approval_set.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) =
-                event.get_as_string("servicenow.event.approval_set.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.approval_set.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_display_value",
-            )?;
-            event.remove("servicenow.event.approval_set.display_value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.value")
-            && event.get_str("servicenow.event.approval_set.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.approval_set.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_value",
-            )?;
-            event.remove("servicenow.event.approval_set.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.approval_set.value")
-            && event.get_str("servicenow.event.approval_set.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.approval_set.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.approval_set.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.approval_set.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_approval_set_value",
-            )?;
-            event.remove("servicenow.event.approval_set.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.display_value")
-            && event.get_str("servicenow.event.work_start.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.work_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_work_start_display_value",
-            )?;
-            event.remove("servicenow.event.work_start.display_value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.display_value")
-            && event.get_str("servicenow.event.work_start.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.work_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_work_start_display_value",
-            )?;
-            event.remove("servicenow.event.work_start.display_value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.value")
-            && event.get_str("servicenow.event.work_start.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
-            event.remove("servicenow.event.work_start.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.work_start.value")
-            && event.get_str("servicenow.event.work_start.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.work_start.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.work_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.work_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_work_start_value")?;
-            event.remove("servicenow.event.work_start.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.display_value")
-            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.follow_up.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_follow_up_display_value",
-            )?;
-            event.remove("servicenow.event.follow_up.display_value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.display_value")
-            && event.get_str("servicenow.event.follow_up.display_value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.display_value")
-            {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "yyyy-MM-dd hh:mm:ss a",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    event.get_str("event.timezone"),
-                    None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.follow_up.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set(
-                "_ingest.on_failure_processor_tag",
-                "date_follow_up_display_value",
-            )?;
-            event.remove("servicenow.event.follow_up.display_value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.value")
-            && event.get_str("servicenow.event.follow_up.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("ddMM")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "dd-MM-yyyy H:mm:ss",
-                        "dd-MM-yyyy HH:mm:ss",
-                        "dd-MM-yyyy",
-                        "dd/MM/yyyy H:mm:ss",
-                        "dd/MM/yyyy HH:mm:ss",
-                        "dd/MM/yyyy",
-                        "dd/MM/yy H:mm:ss",
-                        "dd/MM/yy HH:mm:ss",
-                        "dd/MM/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                        "yyyy-MM-dd hh:mm:ss a",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.follow_up.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
-            event.remove("servicenow.event.follow_up.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
-    let _cond = {
-        event.has_value("servicenow.event.follow_up.value")
-            && event.get_str("servicenow.event.follow_up.value") != Some("")
-            && event.get_str("_conf.date_format_preference") == Some("MMdd")
-    };
-    if _cond {
-        // on_failure: 2 handler(s)
-        if let Err(err) = (|| -> Result<()> {
-            if let Some(date_str) = event.get_as_string("servicenow.event.follow_up.value") {
-                match parse_date_out(
-                    &date_str,
-                    &[
-                        "yyyy-MM-dd H:mm:ss",
-                        "yyyy-MM-dd HH:mm:ss",
-                        "yyyy-MM-dd",
-                        "ISO8601",
-                        "MM-dd-yyyy H:mm:ss",
-                        "MM-dd-yyyy HH:mm:ss",
-                        "MM-dd-yyyy",
-                        "MM/dd/yyyy H:mm:ss",
-                        "MM/dd/yyyy HH:mm:ss",
-                        "MM/dd/yyyy",
-                        "MM/dd/yy H:mm:ss",
-                        "MM/dd/yy HH:mm:ss",
-                        "MM/dd/yy",
-                        "dd.MM.yyyy H:mm:ss",
-                        "dd.MM.yyyy HH:mm:ss",
-                        "dd.MM.yyyy",
-                    ],
-                    None,
-                    None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.follow_up.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.follow_up.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
-            }
-            Ok(())
-        })() {
-            event.set("_ingest.on_failure_message", err.to_string())?;
-            event.set("_ingest.on_failure_processor_type", "date")?;
-            event.set("_ingest.on_failure_processor_tag", "date_follow_up_value")?;
-            event.remove("servicenow.event.follow_up.value");
-            event.append(
-                "error.message",
-                json!(format!(
-                    "Processor {} with tag {} in pipeline {} failed with message: {}",
-                    event
-                        .get("_ingest.on_failure_processor_type")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_processor_tag")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_pipeline")
-                        .map_or_else(String::new, template_to_string),
-                    event
-                        .get("_ingest.on_failure_message")
-                        .map_or_else(String::new, template_to_string)
-                )),
-            )?;
-            event.remove("_ingest.on_failure_message");
-            event.remove("_ingest.on_failure_processor_type");
-            event.remove("_ingest.on_failure_processor_tag");
-            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                event.remove("_ingest");
-            }
-        }
-    }
-
     let _cond = {
         event.has_value("servicenow.event.expected_start.display_value")
             && event.get_str("servicenow.event.expected_start.display_value") != Some("")
@@ -7520,7 +7094,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.expected_start.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.expected_start.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -7543,17 +7118,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.expected_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.expected_start.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -7602,7 +7168,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.expected_start.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.expected_start.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -7625,17 +7192,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.expected_start.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.expected_start.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -7682,7 +7240,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.expected_start.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.expected_start.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -7705,15 +7264,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.expected_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.expected_start.value", parsed)?;
             }
             Ok(())
         })() {
@@ -7757,7 +7309,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.expected_start.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.expected_start.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -7779,15 +7332,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.expected_start.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.expected_start.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.expected_start.value", parsed)?;
             }
             Ok(())
         })() {
@@ -7831,7 +7377,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due_date.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -7854,15 +7401,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -7909,7 +7449,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due_date.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -7932,15 +7473,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -7987,7 +7521,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8010,15 +7545,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8062,7 +7590,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8084,15 +7613,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8138,7 +7660,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.checked_out.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_out.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8161,17 +7684,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_out.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_out.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -8220,7 +7734,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.checked_out.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_out.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8243,17 +7758,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_out.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_out.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -8300,7 +7806,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.checked_out.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_out.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8323,15 +7830,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_out.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_out.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8375,7 +7875,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.checked_out.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_out.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8397,15 +7898,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_out.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_out.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_out.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8450,7 +7944,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_in.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8473,17 +7968,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_in.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_in.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -8531,7 +8017,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_in.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8554,17 +8041,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.checked_in.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_in.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -8611,7 +8089,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_in.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8634,15 +8113,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_in.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_in.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8686,7 +8158,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.checked_in.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.checked_in.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8708,15 +8181,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.checked_in.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.checked_in.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.checked_in.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8760,7 +8226,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8783,15 +8250,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -8835,7 +8295,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due.display_value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8858,15 +8319,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.display_value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -8910,7 +8364,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -8933,15 +8388,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due.value", parsed)?;
             }
             Ok(())
         })() {
@@ -8985,7 +8433,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.due.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.due.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9007,15 +8456,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.due.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.due.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.due.value", parsed)?;
             }
             Ok(())
         })() {
@@ -9061,7 +8503,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.planned_end_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_end_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9084,17 +8527,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_end_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_end_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -9143,7 +8577,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.planned_end_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_end_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9166,17 +8601,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_end_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_end_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -9223,7 +8649,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.planned_end_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_end_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9246,15 +8673,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.planned_end_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_end_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -9301,7 +8721,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.planned_end_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_end_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9323,15 +8744,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.planned_end_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_end_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_end_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -9380,7 +8794,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.planned_start_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_start_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9403,17 +8818,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_start_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_start_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_start_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -9462,7 +8868,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.planned_start_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_start_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9485,17 +8892,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_start_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_start_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_start_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -9543,7 +8941,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.planned_start_date.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_start_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9566,17 +8965,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_start_date.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_start_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_start_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -9624,7 +9014,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.planned_start_date.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.planned_start_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9646,17 +9037,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.planned_start_date.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.planned_start_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.planned_start_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -9763,7 +9145,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.order_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.order_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9786,17 +9169,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.order_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.order_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.order_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -9844,7 +9218,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.order_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.order_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9867,17 +9242,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.order_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.order_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.order_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -9924,7 +9290,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.order_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.order_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -9947,15 +9314,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.order_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.order_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.order_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -9999,7 +9359,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.order_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.order_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10021,15 +9382,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.order_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.order_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.order_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -10110,11 +9464,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("servicenow.event.phone.value", json!("REDACTED"))?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.priority.value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -10177,7 +9526,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.purchase_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.purchase_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10200,17 +9550,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.purchase_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.purchase_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.purchase_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -10259,7 +9600,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.purchase_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.purchase_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10282,17 +9624,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.purchase_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.purchase_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.purchase_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -10339,7 +9672,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.purchase_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.purchase_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10362,15 +9696,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.purchase_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.purchase_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.purchase_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -10417,7 +9744,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.purchase_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.purchase_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10439,15 +9767,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.purchase_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.purchase_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.purchase_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -10700,7 +10021,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.resolved_at.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.resolved_at.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10723,17 +10045,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.resolved_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.resolved_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.resolved_at.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -10782,7 +10095,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.resolved_at.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.resolved_at.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10805,17 +10119,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.resolved_at.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.resolved_at.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.resolved_at.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -10862,7 +10167,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.resolved_at.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.resolved_at.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10885,15 +10191,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.resolved_at.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.resolved_at.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.resolved_at.value", parsed)?;
             }
             Ok(())
         })() {
@@ -10937,7 +10236,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.resolved_at.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.resolved_at.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -10959,15 +10259,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.resolved_at.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.resolved_at.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.resolved_at.value", parsed)?;
             }
             Ok(())
         })() {
@@ -11122,7 +10415,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.start_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.start_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11145,17 +10439,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.start_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.start_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.start_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -11203,7 +10488,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.start_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.start_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11226,17 +10512,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.start_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.start_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.start_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -11283,7 +10560,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.start_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.start_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11306,15 +10584,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.start_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.start_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.start_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -11358,7 +10629,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.start_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.start_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11380,15 +10652,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.start_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.start_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.start_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -11434,7 +10699,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.sys_created_on.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_created_on.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11457,17 +10723,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.sys_created_on.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_created_on.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_created_on.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -11516,7 +10773,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.sys_created_on.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_created_on.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11539,17 +10797,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.sys_created_on.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_created_on.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_created_on.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -11596,7 +10845,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.sys_created_on.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_created_on.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11619,15 +10869,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.sys_created_on.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_created_on.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_created_on.value", parsed)?;
             }
             Ok(())
         })() {
@@ -11674,7 +10917,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.sys_created_on.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_created_on.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11696,15 +10940,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.sys_created_on.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_created_on.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_created_on.value", parsed)?;
             }
             Ok(())
         })() {
@@ -11761,7 +10998,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.install_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.install_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11784,17 +11022,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.install_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.install_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.install_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -11843,7 +11072,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.install_date.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.install_date.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11866,17 +11096,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.install_date.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.install_date.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.install_date.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -11923,7 +11144,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.install_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.install_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -11946,15 +11168,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.install_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.install_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.install_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -11992,6 +11207,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.install_date.value")
             && event.get_str("servicenow.event.install_date.value") != Some("")
@@ -12001,7 +11221,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.install_date.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.install_date.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -12023,15 +11244,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.install_date.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.install_date.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.install_date.value", parsed)?;
             }
             Ok(())
         })() {
@@ -12151,7 +11365,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.sys_updated_on.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_updated_on.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -12174,17 +11389,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.sys_updated_on.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_updated_on.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_updated_on.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -12233,7 +11439,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.sys_updated_on.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_updated_on.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -12256,17 +11463,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.sys_updated_on.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_updated_on.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_updated_on.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -12313,7 +11511,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.sys_updated_on.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_updated_on.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -12336,15 +11535,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.sys_updated_on.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_updated_on.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_updated_on.value", parsed)?;
             }
             Ok(())
         })() {
@@ -12391,7 +11583,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("servicenow.event.sys_updated_on.value") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.sys_updated_on.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -12413,15 +11606,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("servicenow.event.sys_updated_on.value", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.sys_updated_on.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.sys_updated_on.value", parsed)?;
             }
             Ok(())
         })() {
@@ -12909,7 +12095,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.warranty_expiration.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.warranty_expiration.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -12932,17 +12119,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.warranty_expiration.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.warranty_expiration.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.warranty_expiration.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -12991,7 +12169,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.warranty_expiration.display_value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.warranty_expiration.display_value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -13014,17 +12193,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.warranty_expiration.display_value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.warranty_expiration.display_value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.warranty_expiration.display_value", parsed)?;
             }
             Ok(())
         })() {
@@ -13073,7 +12243,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.warranty_expiration.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.warranty_expiration.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -13096,17 +12267,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.warranty_expiration.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.warranty_expiration.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.warranty_expiration.value", parsed)?;
             }
             Ok(())
         })() {
@@ -13155,7 +12317,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("servicenow.event.warranty_expiration.value")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "servicenow.event.warranty_expiration.value",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -13177,17 +12340,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("servicenow.event.warranty_expiration.value", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "servicenow.event.warranty_expiration.value".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("servicenow.event.warranty_expiration.value", parsed)?;
             }
             Ok(())
         })() {
@@ -13450,11 +12604,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("servicenow.event.managed_by.display_value") };
     if _cond {
         event.append_unique(
@@ -13707,7 +12856,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.reopened_time.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_time.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -13730,17 +12880,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.reopened_time.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_time.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_time.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -13788,7 +12929,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.reopened_time.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_time.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -13811,17 +12953,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.reopened_time.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_time.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_time.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -13868,7 +13001,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.reopened_time.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_time.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -13891,17 +13025,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.reopened_time.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_time.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_time.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -13948,7 +13073,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.reopened_time.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_time.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -13970,17 +13096,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.reopened_time.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_time.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_time.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -14249,6 +13366,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_incident"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.table_name") == Some("kb_knowledge") };
     if _cond {
         // Begin nested pipeline: "pipeline_kb_knowledge"
@@ -15104,7 +14226,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.published.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.published.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -15127,17 +14250,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.published.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.published.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.published.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -15185,7 +14299,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.published.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.published.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -15208,17 +14323,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.published.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.published.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.published.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -15264,7 +14370,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.published.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.published.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -15287,15 +14394,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.published.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.published.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.published.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -15338,7 +14438,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.published.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.published.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -15360,15 +14461,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.published.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.published.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.published.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -15488,11 +14582,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_kb_knowledge"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.table_name")
             && (event.get_str("servicenow.event.table_name") == Some("sys_user")
@@ -16098,7 +15187,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.last_login.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16121,17 +15211,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.last_login.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16179,7 +15260,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.last_login.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16202,17 +15284,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.last_login.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16258,7 +15331,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.last_login.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16281,15 +15355,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.last_login.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16332,7 +15399,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.last_login.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16354,15 +15422,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.last_login.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16407,7 +15468,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.last_login_time.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login_time.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16430,17 +15492,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.last_login_time.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login_time.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login_time.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16488,7 +15541,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.last_login_time.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login_time.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16511,17 +15565,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.last_login_time.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login_time.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login_time.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16569,7 +15614,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.last_login_time.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login_time.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16592,17 +15638,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.last_login_time.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login_time.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login_time.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -16650,7 +15687,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.last_login_time.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.last_login_time.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -16672,17 +15710,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.last_login_time.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.last_login_time.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.last_login_time.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17285,6 +16314,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_sys_user"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.table_name") == Some("cmdb_ci_business_app") };
     if _cond {
         // Begin nested pipeline: "pipeline_cmdb_ci_business_app"
@@ -17454,7 +16488,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.contract_end_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.contract_end_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17477,17 +16512,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.contract_end_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.contract_end_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.contract_end_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17535,7 +16561,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.contract_end_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.contract_end_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17558,17 +16585,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.contract_end_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.contract_end_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.contract_end_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17616,7 +16634,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.contract_end_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.contract_end_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17639,17 +16658,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.contract_end_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.contract_end_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.contract_end_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17697,7 +16707,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.contract_end_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.contract_end_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17719,17 +16730,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.contract_end_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.contract_end_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.contract_end_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -17777,7 +16779,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.next_assessment_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.next_assessment_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17800,18 +16803,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "servicenow.event.next_assessment_date.display_value",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.next_assessment_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "servicenow.event.next_assessment_date.display_value",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17859,7 +16855,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.next_assessment_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.next_assessment_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17882,18 +16879,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "servicenow.event.next_assessment_date.display_value",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.next_assessment_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "servicenow.event.next_assessment_date.display_value",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -17941,7 +16931,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.next_assessment_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.next_assessment_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -17964,17 +16955,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.next_assessment_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.next_assessment_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.next_assessment_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18022,7 +17004,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.next_assessment_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.next_assessment_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -18044,17 +17027,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.next_assessment_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.next_assessment_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.next_assessment_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18144,11 +17118,6 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_cmdb_ci_business_app"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("servicenow.event.table_name")
             && (event.get_str("servicenow.event.table_name") == Some("cmn_department")
@@ -18639,7 +17608,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.coordinates_retrieved_on.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.coordinates_retrieved_on.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -18662,19 +17632,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "servicenow.event.coordinates_retrieved_on.display_value",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.coordinates_retrieved_on.display_value"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "servicenow.event.coordinates_retrieved_on.display_value",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -18723,7 +17685,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.coordinates_retrieved_on.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.coordinates_retrieved_on.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -18746,19 +17709,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "servicenow.event.coordinates_retrieved_on.display_value",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.coordinates_retrieved_on.display_value"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "servicenow.event.coordinates_retrieved_on.display_value",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -18806,7 +17761,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.coordinates_retrieved_on.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.coordinates_retrieved_on.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -18829,17 +17785,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.coordinates_retrieved_on.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.coordinates_retrieved_on.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.coordinates_retrieved_on.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -18887,7 +17834,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.coordinates_retrieved_on.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.coordinates_retrieved_on.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -18909,17 +17857,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.coordinates_retrieved_on.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.coordinates_retrieved_on.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.coordinates_retrieved_on.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19029,7 +17968,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.depreciation_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.depreciation_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19052,17 +17992,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.depreciation_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.depreciation_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.depreciation_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19110,7 +18041,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.depreciation_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.depreciation_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19133,17 +18065,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.depreciation_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.depreciation_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.depreciation_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19191,7 +18114,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.depreciation_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.depreciation_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19214,17 +18138,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.depreciation_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.depreciation_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.depreciation_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19272,7 +18187,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.depreciation_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.depreciation_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19294,17 +18210,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.depreciation_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.depreciation_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.depreciation_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19352,7 +18259,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.retirement_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.retirement_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19375,17 +18283,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.retirement_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.retirement_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.retirement_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19433,7 +18332,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.retirement_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.retirement_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19456,17 +18356,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.retirement_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.retirement_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.retirement_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19514,7 +18405,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.retirement_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.retirement_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19537,17 +18429,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.retirement_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.retirement_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.retirement_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -19595,7 +18478,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.retirement_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.retirement_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -19617,17 +18501,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.retirement_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.retirement_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.retirement_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20014,7 +18889,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.residual_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.residual_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20037,17 +18913,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.residual_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.residual_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.residual_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20095,7 +18962,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.residual_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.residual_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20118,17 +18986,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.residual_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.residual_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.residual_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20175,7 +19034,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.residual_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.residual_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20198,17 +19058,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.residual_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.residual_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.residual_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20255,7 +19106,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.residual_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.residual_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20277,17 +19129,8 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.residual_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.residual_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.residual_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20437,7 +19280,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.table_name") == Some("change_request") };
     if _cond {
         // Begin nested pipeline: "pipeline_change_request"
@@ -20796,7 +19639,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.requested_by_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.requested_by_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20819,17 +19663,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.requested_by_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.requested_by_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.requested_by_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20877,7 +19712,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.requested_by_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.requested_by_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20900,17 +19736,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.requested_by_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.requested_by_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.requested_by_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -20958,7 +19785,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.requested_by_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.requested_by_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -20981,17 +19809,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.requested_by_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.requested_by_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.requested_by_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21039,7 +19858,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.requested_by_date.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.requested_by_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21061,17 +19881,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.requested_by_date.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.requested_by_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.requested_by_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21119,7 +19930,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.review_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.review_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21142,17 +19954,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.review_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.review_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.review_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21200,7 +20003,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.review_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.review_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21223,17 +20027,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.review_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.review_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.review_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21279,7 +20074,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.review_date.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.review_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21302,15 +20098,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.review_date.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.review_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.review_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21353,7 +20142,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.review_date.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.review_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21375,15 +20165,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.review_date.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.review_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.review_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21690,7 +20473,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.conflict_last_run.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.conflict_last_run.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21713,17 +20497,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.conflict_last_run.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.conflict_last_run.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.conflict_last_run.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21771,7 +20546,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.conflict_last_run.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.conflict_last_run.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21794,17 +20570,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.conflict_last_run.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.conflict_last_run.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.conflict_last_run.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21852,7 +20619,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.conflict_last_run.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.conflict_last_run.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21875,17 +20643,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.conflict_last_run.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.conflict_last_run.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.conflict_last_run.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -21933,7 +20692,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.conflict_last_run.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.conflict_last_run.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -21955,17 +20715,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.conflict_last_run.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.conflict_last_run.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.conflict_last_run.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22013,7 +20764,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.cab_date_time.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.cab_date_time.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22036,17 +20788,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.cab_date_time.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.cab_date_time.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.cab_date_time.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22094,7 +20837,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.cab_date_time.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.cab_date_time.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22117,17 +20861,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.cab_date_time.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.cab_date_time.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.cab_date_time.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22174,7 +20909,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.cab_date_time.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.cab_date_time.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22197,17 +20933,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.cab_date_time.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.cab_date_time.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.cab_date_time.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22254,7 +20981,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.cab_date_time.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.cab_date_time.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22276,17 +21004,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.cab_date_time.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.cab_date_time.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.cab_date_time.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22326,11 +21045,6 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_change_request"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.table_name") == Some("problem") };
     if _cond {
         // Begin nested pipeline: "pipeline_problem"
@@ -22348,7 +21062,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.confirmed_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.confirmed_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22371,17 +21086,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.confirmed_at.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.confirmed_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.confirmed_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22429,7 +21135,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.confirmed_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.confirmed_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22452,17 +21159,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.confirmed_at.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.confirmed_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.confirmed_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22508,7 +21206,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.confirmed_at.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.confirmed_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22531,15 +21230,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.confirmed_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.confirmed_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.confirmed_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -22585,7 +21277,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.confirmed_at.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.confirmed_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -22607,15 +21300,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.confirmed_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.confirmed_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.confirmed_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23038,7 +21724,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.fix_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23061,17 +21748,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.fix_at.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23118,7 +21796,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.fix_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23141,17 +21820,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.fix_at.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23197,7 +21867,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.fix_at.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23220,15 +21891,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.fix_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23271,7 +21935,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.fix_at.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23293,15 +21958,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.fix_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23346,7 +22004,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.reopened_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23369,17 +22028,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.reopened_at.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23427,7 +22077,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.reopened_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23450,17 +22101,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.reopened_at.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23506,7 +22148,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.reopened_at.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23529,15 +22172,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.reopened_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23580,7 +22216,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.reopened_at.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.reopened_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23602,15 +22239,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.reopened_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.reopened_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.reopened_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23705,7 +22335,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.fix_communicated_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_communicated_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23728,16 +22359,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("servicenow.event.fix_communicated_at.display_value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_communicated_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_communicated_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23785,7 +22408,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.fix_communicated_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_communicated_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23808,16 +22432,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("servicenow.event.fix_communicated_at.display_value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_communicated_at.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_communicated_at.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23865,7 +22481,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.fix_communicated_at.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_communicated_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23888,17 +22505,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.fix_communicated_at.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_communicated_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_communicated_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23946,7 +22554,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.fix_communicated_at.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.fix_communicated_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -23968,17 +22577,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.fix_communicated_at.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.fix_communicated_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.fix_communicated_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24027,7 +22627,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.workaround_communicated_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.workaround_communicated_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24050,19 +22651,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "servicenow.event.workaround_communicated_at.display_value",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.workaround_communicated_at.display_value"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "servicenow.event.workaround_communicated_at.display_value",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -24111,7 +22704,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.workaround_communicated_at.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.workaround_communicated_at.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24134,19 +22728,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set(
-                            "servicenow.event.workaround_communicated_at.display_value",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.workaround_communicated_at.display_value"
-                                    .into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set(
+                        "servicenow.event.workaround_communicated_at.display_value",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -24194,7 +22780,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.workaround_communicated_at.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.workaround_communicated_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24217,16 +22804,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("servicenow.event.workaround_communicated_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.workaround_communicated_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.workaround_communicated_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24274,7 +22853,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.workaround_communicated_at.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.workaround_communicated_at.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24296,16 +22876,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("servicenow.event.workaround_communicated_at.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.workaround_communicated_at.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.workaround_communicated_at.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24356,6 +22928,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // End nested pipeline: "pipeline_problem"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("servicenow.event.table_name") == Some("sc_req_item") };
     if _cond {
         // Begin nested pipeline: "pipeline_sc_req_item"
@@ -24673,7 +23250,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.estimated_delivery.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.estimated_delivery.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24696,16 +23274,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("servicenow.event.estimated_delivery.display_value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.estimated_delivery.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.estimated_delivery.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24753,7 +23323,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.estimated_delivery.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.estimated_delivery.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24776,16 +23347,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("servicenow.event.estimated_delivery.display_value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.estimated_delivery.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.estimated_delivery.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24833,7 +23396,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.estimated_delivery.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.estimated_delivery.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24856,17 +23420,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.estimated_delivery.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.estimated_delivery.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.estimated_delivery.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24914,7 +23469,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.estimated_delivery.value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.estimated_delivery.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -24936,17 +23492,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.estimated_delivery.value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.estimated_delivery.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.estimated_delivery.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25103,7 +23650,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.applied_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.applied_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -25126,17 +23674,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.applied_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.applied_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.applied_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25184,7 +23723,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) =
                     event.get_as_string("servicenow.event.applied_date.display_value")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.applied_date.display_value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -25207,17 +23747,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("servicenow.event.applied_date.display_value", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.applied_date.display_value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.applied_date.display_value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25263,7 +23794,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.applied_date.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.applied_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -25286,15 +23818,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.applied_date.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.applied_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.applied_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25340,7 +23865,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("servicenow.event.applied_date.value") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "servicenow.event.applied_date.value",
                         &date_str,
                         &[
                             "yyyy-MM-dd H:mm:ss",
@@ -25362,15 +23888,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("servicenow.event.applied_date.value", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "servicenow.event.applied_date.value".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("servicenow.event.applied_date.value", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25526,7 +24045,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("@timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "@timestamp",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -25550,15 +24070,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "@timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -25602,7 +24115,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("@timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "@timestamp",
                     &date_str,
                     &[
                         "yyyy-MM-dd H:mm:ss",
@@ -25626,15 +24140,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "@timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -25731,11 +24238,6 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         None,
     );
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // The pipeline's script, run by the runtime's equivalent
     painless_exec_plan(
         event,

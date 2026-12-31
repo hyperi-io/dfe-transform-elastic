@@ -331,7 +331,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.cpu.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.cpu.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -341,17 +342,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.cpu.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.cpu.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.cpu.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -507,7 +499,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.detection.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.detection.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -517,17 +510,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.detection.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.detection.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.detection.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -835,7 +819,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.disk.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.disk.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -845,17 +830,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.disk.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.disk.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.disk.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -900,17 +876,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.event_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.event_timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.event_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.event_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("vectra_rux.health.event_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1111,7 +1084,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.hostid.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.hostid.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -1121,17 +1095,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.hostid.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.hostid.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.hostid.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1270,7 +1235,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.memory.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.memory.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -1280,17 +1246,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.memory.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.memory.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.memory.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1433,7 +1390,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.network.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.network.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -1443,17 +1401,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.network.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.network.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.network.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1586,7 +1535,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.power.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.power.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -1596,17 +1546,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.power.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.power.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.power.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1772,99 +1713,37 @@ impl Transform for Default {
 
             let _cond = { event.get("json.sensors").is_some_and(|v| v.is_array()) };
             if _cond {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("json.sensors").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+                foreach_array(event, "json.sensors", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.last_seen") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.last_seen",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.last_seen", parsed)?;
                         }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.last_seen")
-                                {
-                                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                        Some(parsed) => {
-                                            event.set("_ingest._value.last_seen", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.last_seen".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "date_sensors_last_seen_c61ab04d",
-                                )?;
-                                event.remove("_ingest._value.last_seen");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
-                            "json.sensors",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                            "_ingest.on_failure_processor_tag",
+                            "date_sensors_last_seen_c61ab04d",
                         )?;
+                        event.remove("_ingest._value.last_seen");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
                     }
-                }
+                    Ok(())
+                })?;
             }
 
             let _cond = { event.get("json.sensors").is_some_and(|v| v.is_array()) };
@@ -2044,7 +1923,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.system.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.system.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -2054,17 +1934,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.system.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.system.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.system.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -2160,17 +2031,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.system.version.gmt") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.system.version.gmt", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.system.version.gmt".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.system.version.gmt",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("vectra_rux.health.system.version.gmt", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -2215,7 +2083,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.system.version.last_update") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.system.version.last_update",
                             &date_str,
                             &[
                                 "EEE MMM dd HH:mm:ss yyyy",
@@ -2225,17 +2094,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.system.version.last_update", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.system.version.last_update".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.system.version.last_update", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -2282,16 +2142,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.system.version.last_update_utc")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("vectra_rux.health.system.version.last_update_utc", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.system.version.last_update_utc".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.system.version.last_update_utc",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("vectra_rux.health.system.version.last_update_utc", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -2463,7 +2321,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.trafficdrop.updated_at") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.trafficdrop.updated_at",
                             &date_str,
                             &[
                                 "yyyy-MM-dd HH:mm:ssXXXXX",
@@ -2473,17 +2332,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("vectra_rux.health.trafficdrop.updated_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.trafficdrop.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("vectra_rux.health.trafficdrop.updated_at", parsed)?;
                     }
                     Ok(())
                 })() {

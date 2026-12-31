@@ -381,17 +381,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.record_created_at") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("nozomi_networks.audit.record_created_at", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.record_created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.record_created_at",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("nozomi_networks.audit.record_created_at", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -441,15 +438,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.time") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("nozomi_networks.audit.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed =
+                            parse_date_or_error("json.time", &date_str, &["UNIX_MS"], None, None)?;
+                        event.set("nozomi_networks.audit.time", parsed)?;
                     }
                     Ok(())
                 })() {

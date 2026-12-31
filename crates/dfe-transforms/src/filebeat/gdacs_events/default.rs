@@ -189,20 +189,14 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("properties.fromdate") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "properties.fromdate",
                         &date_str,
                         &["yyyy-MM-dd'T'HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "properties.fromdate".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
                 Ok(())
             })() {
@@ -238,20 +232,14 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("properties.todate") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "properties.todate",
                         &date_str,
                         &["yyyy-MM-dd'T'HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "properties.todate".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
                 Ok(())
             })() {
@@ -287,20 +275,14 @@ impl Transform for Default {
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("properties.datemodified") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "properties.datemodified",
                         &date_str,
                         &["yyyy-MM-dd'T'HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.modified", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "properties.datemodified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.modified", parsed)?;
                 }
                 Ok(())
             })() {

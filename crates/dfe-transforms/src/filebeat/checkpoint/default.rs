@@ -344,20 +344,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("syslog5424_ts") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "syslog5424_ts",
                     &date_str,
                     &["ISO8601", "UNIX"],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "syslog5424_ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -371,15 +365,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("syslog5424_ts") {
-                    match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "syslog5424_ts".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "syslog5424_ts",
+                        &date_str,
+                        &["ISO8601", "UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1766,7 +1759,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("checkpoint.subs_exp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "checkpoint.subs_exp",
                     &date_str,
                     &[
                         "EEE MMM dd HH:mm:ss yyyy",
@@ -1777,15 +1771,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("checkpoint.subs_exp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "checkpoint.subs_exp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("checkpoint.subs_exp", parsed)?;
             }
             Ok(())
         })() {
@@ -1798,7 +1785,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("checkpoint.subs_exp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "checkpoint.subs_exp",
                         &date_str,
                         &[
                             "EEE MMM dd HH:mm:ss yyyy",
@@ -1809,15 +1797,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("checkpoint.subs_exp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "checkpoint.subs_exp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("checkpoint.subs_exp", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2102,11 +2083,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("checkpoint.malware_action") {
         event.rename("checkpoint.malware_action", "rule.description")?;
     }
@@ -2133,6 +2109,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { !event.has_value("rule.name") };
     if _cond {
         if event.has_value("checkpoint.malware_rule_name") {
@@ -2265,60 +2246,51 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("checkpoint.last_hit_time") };
     if _cond {
         if let Some(date_str) = event.get_as_string("checkpoint.last_hit_time") {
-            match parse_date_out(&date_str, &["UNIX"], None, None) {
-                Some(parsed) => event.set("event.end", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "checkpoint.last_hit_time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("checkpoint.last_hit_time", &date_str, &["UNIX"], None, None)?;
+            event.set("event.end", parsed)?;
         }
     }
 
     let _cond = { event.has_value("checkpoint.lastupdatetime") };
     if _cond {
         if let Some(date_str) = event.get_as_string("checkpoint.lastupdatetime") {
-            match parse_date_out(&date_str, &["UNIX"], None, None) {
-                Some(parsed) => event.set("event.end", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "checkpoint.lastupdatetime".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "checkpoint.lastupdatetime",
+                &date_str,
+                &["UNIX"],
+                None,
+                None,
+            )?;
+            event.set("event.end", parsed)?;
         }
     }
 
     let _cond = { event.has_value("checkpoint.creation_time") };
     if _cond {
         if let Some(date_str) = event.get_as_string("checkpoint.creation_time") {
-            match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "checkpoint.creation_time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "checkpoint.creation_time",
+                &date_str,
+                &["ISO8601", "UNIX"],
+                None,
+                None,
+            )?;
+            event.set("event.start", parsed)?;
         }
     }
 
     let _cond = { event.has_value("checkpoint.login_timestamp") };
     if _cond {
         if let Some(date_str) = event.get_as_string("checkpoint.login_timestamp") {
-            match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                Some(parsed) => event.set("checkpoint.login_timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "checkpoint.login_timestamp".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "checkpoint.login_timestamp",
+                &date_str,
+                &["ISO8601", "UNIX"],
+                None,
+                None,
+            )?;
+            event.set("checkpoint.login_timestamp", parsed)?;
         }
     }
 
@@ -2973,15 +2945,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("checkpoint.time") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("checkpoint.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "checkpoint.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("checkpoint.time", &date_str, &["UNIX"], None, None)?;
+                event.set("checkpoint.time", parsed)?;
             }
             Ok(())
         })();

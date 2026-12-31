@@ -1530,16 +1530,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("beyondtrust_pra.access_session.session.end_time.text")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_pra.access_session.session.end_time.text"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_pra.access_session.session.end_time.text",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1584,18 +1582,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.session.end_time.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set(
-                                "beyondtrust_pra.access_session.session.end_time.timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.session.end_time.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.session.end_time.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "beyondtrust_pra.access_session.session.end_time.timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1919,16 +1916,14 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("beyondtrust_pra.access_session.session.start_time.text")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "beyondtrust_pra.access_session.session.start_time.text"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "beyondtrust_pra.access_session.session.start_time.text",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1974,18 +1969,17 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.session.start_time.timestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set(
-                                "beyondtrust_pra.access_session.session.start_time.timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.session.start_time.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.session.start_time.timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "beyondtrust_pra.access_session.session.start_time.timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -2096,17 +2090,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("beyondtrust_pra.access_session.timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.timestamp",
+                            &date_str,
+                            &["ISO8601", "UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("beyondtrust_pra.access_session.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

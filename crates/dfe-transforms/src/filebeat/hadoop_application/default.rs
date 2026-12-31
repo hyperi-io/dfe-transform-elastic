@@ -58,15 +58,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.startedTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("hadoop.application.time.started", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.startedTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.startedTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("hadoop.application.time.started", parsed)?;
                 }
                 Ok(())
             })();
@@ -74,15 +73,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.finishedTime") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("hadoop.application.time.finished", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.finishedTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.finishedTime",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("hadoop.application.time.finished", parsed)?;
                 }
                 Ok(())
             })();

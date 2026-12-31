@@ -538,7 +538,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("arista.timeStamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "arista.timeStamp",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -548,15 +549,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "arista.timeStamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -572,7 +566,8 @@ impl Transform for Default {
                         // on_failure: 1 handler(s)
                         if let Err(err) = (|| -> Result<()> {
                             if let Some(date_str) = event.get_as_string("arista.timeStamp") {
-                                match parse_date_out(
+                                let parsed = parse_date_or_error(
+                                    "arista.timeStamp",
                                     &date_str,
                                     &[
                                         "ISO8601",
@@ -582,15 +577,8 @@ impl Transform for Default {
                                     ],
                                     None,
                                     None,
-                                ) {
-                                    Some(parsed) => event.set("@timestamp", parsed)?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "arista.timeStamp".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
+                                )?;
+                                event.set("@timestamp", parsed)?;
                             }
                             Ok(())
                         })() {
@@ -624,20 +612,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_temp_.raw_date") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "_temp_.raw_date",
                             &date_str,
                             &["ISO8601", "MMMM dd HH:mm:ss"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_temp_.raw_date".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -653,7 +635,8 @@ impl Transform for Default {
                         // on_failure: 1 handler(s)
                         if let Err(err) = (|| -> Result<()> {
                             if let Some(date_str) = event.get_as_string("_temp_.raw_date") {
-                                match parse_date_out(
+                                let parsed = parse_date_or_error(
+                                    "_temp_.raw_date",
                                     &date_str,
                                     &[
                                         "ISO8601",
@@ -663,15 +646,8 @@ impl Transform for Default {
                                     ],
                                     None,
                                     None,
-                                ) {
-                                    Some(parsed) => event.set("@timestamp", parsed)?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_temp_.raw_date".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
+                                )?;
+                                event.set("@timestamp", parsed)?;
                             }
                             Ok(())
                         })() {
@@ -1010,7 +986,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("event.start") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "event.start",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -1020,15 +997,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "event.start".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1044,7 +1014,8 @@ impl Transform for Default {
                         // on_failure: 2 handler(s)
                         if let Err(err) = (|| -> Result<()> {
                             if let Some(date_str) = event.get_as_string("event.start") {
-                                match parse_date_out(
+                                let parsed = parse_date_or_error(
+                                    "event.start",
                                     &date_str,
                                     &[
                                         "ISO8601",
@@ -1054,15 +1025,8 @@ impl Transform for Default {
                                     ],
                                     None,
                                     None,
-                                ) {
-                                    Some(parsed) => event.set("event.start", parsed)?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "event.start".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
+                                )?;
+                                event.set("event.start", parsed)?;
                             }
                             Ok(())
                         })() {
@@ -1096,20 +1060,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("event.end") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "event.end",
                             &date_str,
                             &["UNIX_MS"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "event.end".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("event.end", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1125,15 +1083,14 @@ impl Transform for Default {
                         // on_failure: 2 handler(s)
                         if let Err(err) = (|| -> Result<()> {
                             if let Some(date_str) = event.get_as_string("event.end") {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => event.set("event.end", parsed)?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "event.end".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
+                                let parsed = parse_date_or_error(
+                                    "event.end",
+                                    &date_str,
+                                    &["UNIX_MS"],
+                                    None,
+                                    None,
+                                )?;
+                                event.set("event.end", parsed)?;
                             }
                             Ok(())
                         })() {

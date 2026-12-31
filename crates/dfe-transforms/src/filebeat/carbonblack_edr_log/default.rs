@@ -553,15 +553,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                        match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "_tmp.timestamp",
+                            &date_str,
+                            &["UNIX", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -848,15 +847,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.doc.start") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                            Some(parsed) => event.set("process.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.doc.start".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.doc.start",
+                            &date_str,
+                            &["ISO8601", "UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("process.start", parsed)?;
                     }
                     Ok(())
                 })() {

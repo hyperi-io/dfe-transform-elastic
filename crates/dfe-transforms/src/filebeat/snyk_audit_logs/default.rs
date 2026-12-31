@@ -188,15 +188,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("snyk.audit_logs.created") {
-                match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "snyk.audit_logs.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "snyk.audit_logs.created",
+                    &date_str,
+                    &["yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             let _cond = { event.has_value("snyk.audit_logs.user_id") };

@@ -23,15 +23,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("auth0.logs.data.date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "auth0.logs.data.date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "auth0.logs.data.date",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.set("log.level", json!("info"))?;
@@ -367,30 +366,28 @@ impl Transform for Default {
             let _cond = { event.has_value("auth0.logs.data.details.initiatedAt") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("auth0.logs.data.details.initiatedAt") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("auth0.logs.data.login.initiatedAt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "auth0.logs.data.details.initiatedAt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "auth0.logs.data.details.initiatedAt",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("auth0.logs.data.login.initiatedAt", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("auth0.logs.data.details.completedAt") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("auth0.logs.data.details.completedAt") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("auth0.logs.data.login.completedAt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "auth0.logs.data.details.completedAt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "auth0.logs.data.details.completedAt",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("auth0.logs.data.login.completedAt", parsed)?;
                 }
             }
 

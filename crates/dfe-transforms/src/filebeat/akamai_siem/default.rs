@@ -53,15 +53,14 @@ impl Transform for Default {
             let _cond = { event.has_value("json.httpMessage.start") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.httpMessage.start") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.httpMessage.start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.httpMessage.start",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

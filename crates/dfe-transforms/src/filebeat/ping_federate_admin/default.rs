@@ -206,20 +206,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ping_federate.admin.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ping_federate.admin.timestamp",
                             &date_str,
                             &["yyyy-MM-dd HH:mm:ss,SSS", "yyyy-MM-dd H:mm:ss,SSS"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("ping_federate.admin.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ping_federate.admin.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ping_federate.admin.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -266,20 +260,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ping_federate.admin.timestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "ping_federate.admin.timestamp",
                             &date_str,
                             &["ISO8601"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("ping_federate.admin.timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ping_federate.admin.timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("ping_federate.admin.timestamp", parsed)?;
                     }
                     Ok(())
                 })() {

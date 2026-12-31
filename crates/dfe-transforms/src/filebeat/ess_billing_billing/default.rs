@@ -48,15 +48,9 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("ess.billing.from") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ess.billing.from".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("ess.billing.from", &date_str, &["ISO8601"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
 
             {

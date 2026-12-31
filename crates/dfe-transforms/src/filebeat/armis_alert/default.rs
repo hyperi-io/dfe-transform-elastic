@@ -267,7 +267,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.lastAlertUpdateTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.lastAlertUpdateTime",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXXXX",
@@ -276,17 +277,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("armis.alert.last_alert_update_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.lastAlertUpdateTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("armis.alert.last_alert_update_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -454,7 +446,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.statusChangeTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.statusChangeTime",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXXXX",
@@ -463,15 +456,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("armis.alert.status_change_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.statusChangeTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("armis.alert.status_change_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -521,7 +507,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.time",
                             &date_str,
                             &[
                                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXXXX",
@@ -530,15 +517,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("armis.alert.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("armis.alert.time", parsed)?;
                     }
                     Ok(())
                 })() {

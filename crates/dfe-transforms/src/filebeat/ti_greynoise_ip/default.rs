@@ -217,18 +217,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.business_service_intelligence.last_updated")
                     {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss'Z'"], None, None) {
-                            Some(parsed) => event.set(
-                                "greynoise.ip.business_service_intelligence.last_updated",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.business_service_intelligence.last_updated".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.business_service_intelligence.last_updated",
+                            &date_str,
+                            &["yyyy-MM-dd'T'HH:mm:ss'Z'"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "greynoise.ip.business_service_intelligence.last_updated",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -423,18 +422,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("json.internet_scanner_intelligence.last_seen")
                     {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd"], None, None) {
-                            Some(parsed) => event.set(
-                                "greynoise.ip.internet_scanner_intelligence.last_seen",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.internet_scanner_intelligence.last_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.internet_scanner_intelligence.last_seen",
+                            &date_str,
+                            &["yyyy-MM-dd"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "greynoise.ip.internet_scanner_intelligence.last_seen",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -482,24 +480,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("json.internet_scanner_intelligence.last_seen_timestamp")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.internet_scanner_intelligence.last_seen_timestamp",
                             &date_str,
                             &["yyyy-MM-dd HH:mm:ss", "ISO8601"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "greynoise.ip.internet_scanner_intelligence.last_seen_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.internet_scanner_intelligence.last_seen_timestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "greynoise.ip.internet_scanner_intelligence.last_seen_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

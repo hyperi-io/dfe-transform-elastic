@@ -121,17 +121,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("kolide.deprovisioned_person.created_at")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("kolide.deprovisioned_person.created_at", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kolide.deprovisioned_person.created_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "kolide.deprovisioned_person.created_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("kolide.deprovisioned_person.created_at", parsed)?;
                 }
             }
 
@@ -147,16 +144,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("kolide.deprovisioned_person.last_authenticated_at")
                 {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event
-                            .set("kolide.deprovisioned_person.last_authenticated_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kolide.deprovisioned_person.last_authenticated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "kolide.deprovisioned_person.last_authenticated_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("kolide.deprovisioned_person.last_authenticated_at", parsed)?;
                 }
             }
 

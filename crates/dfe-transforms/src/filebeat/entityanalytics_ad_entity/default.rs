@@ -94,15 +94,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.user.when_created")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("asset.create_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.user.when_created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.user.when_created",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("asset.create_date", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -146,15 +145,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.user.when_changed")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("asset.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.user.when_changed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.user.when_changed",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("asset.last_updated", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -198,17 +196,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.user.pwd_last_set")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("user.account.password_change_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.user.pwd_last_set".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.user.pwd_last_set",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("user.account.password_change_date", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -255,17 +250,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.user.last_logon_timestamp")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("user.entity.lifecycle.last_activity", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.user.last_logon_timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.user.last_logon_timestamp",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("user.entity.lifecycle.last_activity", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -697,15 +689,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.device.when_created")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("asset.create_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.device.when_created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.device.when_created",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("asset.create_date", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -749,15 +740,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.device.when_changed")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("asset.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.device.when_changed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.device.when_changed",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("asset.last_updated", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -801,17 +791,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.device.pwd_last_set")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("user.account.password_change_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.device.pwd_last_set".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.device.pwd_last_set",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("user.account.password_change_date", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -858,17 +845,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.device.last_logon_timestamp")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("host.entity.lifecycle.last_activity", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.device.last_logon_timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.device.last_logon_timestamp",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("host.entity.lifecycle.last_activity", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -1316,15 +1300,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.group.when_created")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("asset.create_date", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.group.when_created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.group.when_created",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("asset.create_date", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -1368,15 +1351,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("activedirectory.group.when_changed")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("asset.last_updated", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "activedirectory.group.when_changed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "activedirectory.group.when_changed",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("asset.last_updated", parsed)?;
                         }
                         Ok(())
                     })() {

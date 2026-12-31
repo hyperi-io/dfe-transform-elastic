@@ -58,20 +58,14 @@ impl Transform for Default {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("logstash.slowlog.timestamp") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "logstash.slowlog.timestamp",
                                 &date_str,
                                 &["yyyy-MM-dd'T'HH:mm:ss,SSS"],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "logstash.slowlog.timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -98,20 +92,14 @@ impl Transform for Default {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("logstash.slowlog.timestamp") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "logstash.slowlog.timestamp",
                                 &date_str,
                                 &["yyyy-MM-dd'T'HH:mm:ss,SSS"],
                                 event.get_str("event.timezone"),
                                 None,
-                            ) {
-                                Some(parsed) => event.set("@timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "logstash.slowlog.timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("@timestamp", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -179,15 +167,14 @@ impl Transform for Default {
                     event.set("logstash.slowlog.timeMillis", converted)?;
                 }
                 if let Some(date_str) = event.get_as_string("logstash.slowlog.timeMillis") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "logstash.slowlog.timeMillis".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "logstash.slowlog.timeMillis",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 event.rename("logstash.slowlog.loggerName", "logstash.slowlog.module")?;
                 event.rename(

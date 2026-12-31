@@ -65,7 +65,8 @@ impl Transform for Default {
             let _cond = { event.has_value("abusech.threatfox.first_seen") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.threatfox.first_seen") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "abusech.threatfox.first_seen",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss z",
@@ -74,22 +75,16 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.first_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.threatfox.first_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.first_seen", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("abusech.threatfox.last_seen") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.threatfox.last_seen") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "abusech.threatfox.last_seen",
                         &date_str,
                         &[
                             "yyyy-MM-dd HH:mm:ss z",
@@ -98,15 +93,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("threat.indicator.last_seen", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.threatfox.last_seen".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("threat.indicator.last_seen", parsed)?;
                 }
             }
 
@@ -332,15 +320,14 @@ impl Transform for Default {
             let _cond = { event.has_value("abusech.threatfox.deleted_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("abusech.threatfox.deleted_at") {
-                    match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                        Some(parsed) => event.set("abusech.threatfox.deleted_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "abusech.threatfox.deleted_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "abusech.threatfox.deleted_at",
+                        &date_str,
+                        &["ISO8601", "UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("abusech.threatfox.deleted_at", parsed)?;
                 }
             }
 

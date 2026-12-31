@@ -80,15 +80,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.detection_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.detection_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.detection_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -127,15 +126,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.first_event_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.first_event_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.first_event_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -174,15 +172,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.last_event_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.last_event_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.last_event_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.end", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -434,17 +431,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.backend_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("carbon_black_cloud.alert.backend_timestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.backend_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.backend_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("carbon_black_cloud.alert.backend_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -483,16 +477,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.backend_update_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("carbon_black_cloud.alert.backend_update_timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.backend_update_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.backend_update_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("carbon_black_cloud.alert.backend_update_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -531,16 +523,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.user_update_timestamp") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("carbon_black_cloud.alert.user_update_timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.user_update_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.user_update_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("carbon_black_cloud.alert.user_update_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1386,19 +1376,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("carbon_black_cloud.alert.workflow.change_timestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "carbon_black_cloud.alert.workflow.change_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "carbon_black_cloud.alert.workflow.change_timestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "carbon_black_cloud.alert.workflow.change_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("carbon_black_cloud.alert.workflow.change_timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1447,19 +1432,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("carbon_black_cloud.alert.determination.change_timestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "carbon_black_cloud.alert.determination.change_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "carbon_black_cloud.alert.determination.change_timestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "carbon_black_cloud.alert.determination.change_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "carbon_black_cloud.alert.determination.change_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1637,18 +1620,17 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "carbon_black_cloud.alert.mdr.determination.change_timestamp",
                     ) {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "carbon_black_cloud.alert.mdr.determination.change_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                path: "carbon_black_cloud.alert.mdr.determination.change_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "carbon_black_cloud.alert.mdr.determination.change_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "carbon_black_cloud.alert.mdr.determination.change_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1694,19 +1676,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("carbon_black_cloud.alert.mdr.workflow.change_timestamp")
                     {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "carbon_black_cloud.alert.mdr.workflow.change_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "carbon_black_cloud.alert.mdr.workflow.change_timestamp"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "carbon_black_cloud.alert.mdr.workflow.change_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "carbon_black_cloud.alert.mdr.workflow.change_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1755,18 +1735,17 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "carbon_black_cloud.alert.mdr.classification.change_timestamp",
                     ) {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "carbon_black_cloud.alert.mdr.classification.change_timestamp",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                path: "carbon_black_cloud.alert.mdr.classification.change_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "carbon_black_cloud.alert.mdr.classification.change_timestamp",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "carbon_black_cloud.alert.mdr.classification.change_timestamp",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

@@ -357,15 +357,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("azure.frontdoor.health_probe.time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "azure.frontdoor.health_probe.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "azure.frontdoor.health_probe.time",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             if event.has_value("azure.frontdoor.health_probe.properties.originIP") {

@@ -129,22 +129,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.event_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.event_time",
                             &date_str,
                             &["ISO8601", "UNIX_MS"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("trend_micro_vision_one.telemetry.event_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.event_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.event_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -189,22 +181,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.first_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.first_seen",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("trend_micro_vision_one.telemetry.first_seen", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.first_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.first_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -249,22 +233,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.last_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.last_seen",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("trend_micro_vision_one.telemetry.last_seen", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.last_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.last_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -309,24 +285,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.log_received_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.log_received_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.log_received_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.log_received_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.log_received_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -372,24 +338,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.object_file_creation")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.object_file_creation",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.object_file_creation",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.object_file_creation"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.object_file_creation",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -435,25 +394,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("trend_micro_vision_one.telemetry.object_file_modified_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.object_file_modified_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.object_file_modified_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path:
-                                        "trend_micro_vision_one.telemetry.object_file_modified_time"
-                                            .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.object_file_modified_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -498,24 +449,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.object_first_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.object_first_seen",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.object_first_seen",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.object_first_seen"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.object_first_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -560,22 +501,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.object_last_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.object_last_seen",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("trend_micro_vision_one.telemetry.object_last_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.object_last_seen"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.object_last_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -620,24 +553,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.object_launch_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.object_launch_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.object_launch_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.object_launch_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.object_launch_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -683,24 +609,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.parent_file_creation")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.parent_file_creation",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.parent_file_creation",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.parent_file_creation"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.parent_file_creation",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -746,25 +665,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("trend_micro_vision_one.telemetry.parent_file_modified_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.parent_file_modified_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.parent_file_modified_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path:
-                                        "trend_micro_vision_one.telemetry.parent_file_modified_time"
-                                            .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.parent_file_modified_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -809,24 +720,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.parent_launch_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.parent_launch_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.parent_launch_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.parent_launch_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.parent_launch_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -872,24 +776,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("trend_micro_vision_one.telemetry.process_file_creation")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.process_file_creation",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.process_file_creation",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.process_file_creation"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.process_file_creation",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -935,23 +832,17 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "trend_micro_vision_one.telemetry.process_file_modified_time",
                     ) {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.process_file_modified_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.process_file_modified_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                path: "trend_micro_vision_one.telemetry.process_file_modified_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.process_file_modified_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -996,24 +887,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.process_launch_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.process_launch_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.process_launch_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.process_launch_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.process_launch_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1058,24 +942,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.src_file_creation")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.src_file_creation",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.src_file_creation",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.src_file_creation"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.src_file_creation", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1121,24 +995,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("trend_micro_vision_one.telemetry.src_file_modified_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.src_file_modified_time",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.telemetry.src_file_modified_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.src_file_modified_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.telemetry.src_file_modified_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1183,21 +1050,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.src_first_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.src_first_seen",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("trend_micro_vision_one.telemetry.src_first_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.src_first_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.src_first_seen", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1242,21 +1102,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.telemetry.src_last_seen")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.telemetry.src_last_seen",
                             &date_str,
                             &["UNIX_MS", "ISO8601"],
                             event.get_str("_tmp_timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("trend_micro_vision_one.telemetry.src_last_seen", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.telemetry.src_last_seen".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("trend_micro_vision_one.telemetry.src_last_seen", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -375,19 +375,17 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("trend_micro_vision_one.endpoint_activity.event.time")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.endpoint_activity.event.time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.endpoint_activity.event.time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.endpoint_activity.event.time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.endpoint_activity.event.time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -433,24 +431,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("trend_micro_vision_one.endpoint_activity.event.time_dt")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "trend_micro_vision_one.endpoint_activity.event.time_dt",
                             &date_str,
                             &["ISO8601", "yyyy-MM-dd'T'HH:mm:ss[.SSSSSS][.SSS]XXX"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "trend_micro_vision_one.endpoint_activity.event.time_dt",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "trend_micro_vision_one.endpoint_activity.event.time_dt"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "trend_micro_vision_one.endpoint_activity.event.time_dt",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

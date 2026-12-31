@@ -134,7 +134,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.ticket.event.accurate_for_datetime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.event.accurate_for_datetime",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -143,17 +144,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.ticket.event.accurate_for_datetime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.event.accurate_for_datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.event.accurate_for_datetime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -201,7 +193,8 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("axonius.ticket.accurate_for_datetime")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.accurate_for_datetime",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -210,17 +203,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("axonius.ticket.accurate_for_datetime", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.accurate_for_datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.accurate_for_datetime", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -266,7 +250,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.ticket.closed") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.closed",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -275,15 +260,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.ticket.closed", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.closed".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.closed", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -334,7 +312,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.ticket.created") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.created",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -343,15 +322,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.ticket.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -410,7 +382,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.ticket.fetch_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.fetch_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -419,15 +392,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.ticket.fetch_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.fetch_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.fetch_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -470,7 +436,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.ticket.first_fetch_time") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.first_fetch_time",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -479,15 +446,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.ticket.first_fetch_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.first_fetch_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.first_fetch_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -744,7 +704,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("axonius.ticket.updated") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "axonius.ticket.updated",
                             &date_str,
                             &[
                                 "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
@@ -753,15 +714,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("axonius.ticket.updated", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "axonius.ticket.updated".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("axonius.ticket.updated", parsed)?;
                     }
                     Ok(())
                 })() {

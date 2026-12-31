@@ -88,7 +88,8 @@ impl Transform for Default {
                 { event.has_value("_tmp.local_timestamp") && !event.has_value("event.timezone") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.local_timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.local_timestamp",
                         &date_str,
                         &[
                             "yyMMdd H:m:s",
@@ -98,15 +99,8 @@ impl Transform for Default {
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.local_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -114,7 +108,8 @@ impl Transform for Default {
                 { event.has_value("_tmp.local_timestamp") && event.has_value("event.timezone") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.local_timestamp") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "_tmp.local_timestamp",
                         &date_str,
                         &[
                             "yyMMdd H:m:s",
@@ -124,30 +119,17 @@ impl Transform for Default {
                         ],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.local_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("_tmp.timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "_tmp.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("_tmp.timestamp", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

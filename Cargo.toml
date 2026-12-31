@@ -203,7 +203,7 @@ scalo = { version = ">=2.15.1, <3", features = [
     "dlq",
     "geoip-download",
     "governor",
-    # `scalo::grippo`: `convert`, `registered_domain`, `user_agent`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
+    # `scalo::grippo`: `convert`, `registered_domain`, `user_agent`, `network_direction`'s range sets, the csv and dissect processors, the syslog tables, grok with its stock library, `html_strip`, lookaround, Painless's epoch parse, `uri_parts` and `urldecode`.
     "grippo-convert",
     "grippo-domain",
     "grippo-field",
@@ -212,6 +212,7 @@ scalo = { version = ">=2.15.1, <3", features = [
     "grippo-format-syslog",
     "grippo-backtracking",
     "grippo-grok",
+    "grippo-html",
     "grippo-time",
     # `off_worker`: the transform off the async workers.
     "grippo-tokio",

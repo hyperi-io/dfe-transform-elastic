@@ -1591,15 +1591,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp.date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("_temp.date", &date_str, &["ISO8601"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1638,15 +1632,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp.date") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("fortimanager.log.date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("_temp.date", &date_str, &["ISO8601"], None, None)?;
+                event.set("fortimanager.log.date", parsed)?;
             }
             Ok(())
         })() {
@@ -2259,11 +2247,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("source.bytes", v)?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("_temp.rcvdbyte") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2311,6 +2294,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("fortimanager.log.rcvdbyte")
         .filter(|v| !painless_is_empty_value(v))
@@ -2561,15 +2549,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp.end_time") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set("fortimanager.log.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "_temp.end_time",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set("fortimanager.log.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2617,15 +2604,9 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp.start_time") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("fortimanager.log.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("_temp.start_time", &date_str, &["ISO8601"], None, None)?;
+                event.set("fortimanager.log.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2672,15 +2653,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp.itime") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set("fortimanager.log.itime", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.itime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "_temp.itime",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set("fortimanager.log.itime", parsed)?;
             }
             Ok(())
         })() {
@@ -2767,15 +2747,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp.expiration") {
-                match parse_date_out(&date_str, &["ISO8601", "epoch_millis"], None, None) {
-                    Some(parsed) => event.set("fortimanager.log.expiration", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp.expiration".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "_temp.expiration",
+                    &date_str,
+                    &["ISO8601", "epoch_millis"],
+                    None,
+                    None,
+                )?;
+                event.set("fortimanager.log.expiration", parsed)?;
             }
             Ok(())
         })() {

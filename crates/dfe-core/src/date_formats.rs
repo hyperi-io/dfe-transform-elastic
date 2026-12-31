@@ -16,6 +16,7 @@ use chrono::{
 use chrono_tz::Tz;
 use scalo::grippo::time::{self, IsoProfile, TimeDefaults, TimeFormat};
 
+use crate::error::{Result, TransformError};
 use crate::event::now;
 
 /// The output shape: ISO 8601 with milliseconds, ending in `Z`.
@@ -93,6 +94,46 @@ pub fn parse_date_out(
     }
     let out = output_format.map_or(Cow::Borrowed(ISO_OUT), java_to_chrono);
     Some(parsed.with_timezone(&Utc).format(&out).to_string())
+}
+
+/// [`parse_date_out`], with a failure given as the `date` processor's error.
+///
+/// # Errors
+///
+/// [`TransformError::UnknownTimeZone`] where `timezone` is a region id nobody
+/// knows, and [`TransformError::ParseError`] at `path` for any other failure.
+pub fn parse_date_or_error(
+    path: &str,
+    input: &str,
+    formats: &[&str],
+    timezone: Option<&str>,
+    output_format: Option<&str>,
+) -> Result<String> {
+    parse_date_out(input, formats, timezone, output_format).ok_or_else(|| {
+        match timezone
+            .map(str::trim)
+            .filter(|zone| is_unknown_region(zone))
+        {
+            Some(zone) => TransformError::UnknownTimeZone { zone: zone.into() },
+            None => TransformError::ParseError {
+                path: path.into(),
+                message: format!("unable to parse date [{input}]"),
+            },
+        }
+    })
+}
+
+/// Whether `ZoneId.of` reads `zone` as a region id and finds no such region.
+fn is_unknown_region(zone: &str) -> bool {
+    let mut chars = zone.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && !chars.as_str().is_empty()
+        && chars.all(|c| c.is_ascii_alphanumeric() || "~/._+-".contains(c))
+        && !GMT_NAMES.iter().any(|name| {
+            zone.strip_prefix(name)
+                .is_some_and(|rest| rest.starts_with(['+', '-']))
+        })
+        && resolve_zone(zone).is_none()
 }
 
 /// An `output_format` naming one of Elasticsearch's own formats rather than
@@ -2372,6 +2413,41 @@ mod tests {
                 parse_date_out("2023-07-15 12:00:00", &FORMATS, Some(zone), None),
                 elastic.map(|offset| format!("2023-07-15T12:00:00.000{offset}")),
                 "{zone}"
+            );
+        }
+    }
+
+    /// Elasticsearch's `on_failure_message` is the root cause, so a zone
+    /// `ZoneId.of` does not know is named rather than the date.
+    #[test]
+    fn a_failed_date_names_the_time_zone_it_did_not_know() {
+        const FORMATS: [&str; 1] = ["yyyy-MM-dd HH:mm:ss"];
+        const GOOD: &str = "2023-07-15 12:00:00";
+        const PLAIN: &str = "parse error at 'at': unable to parse date [soon]";
+
+        for (input, zone, want) in [
+            (GOOD, Some("AEST"), Err("Unknown time-zone ID: AEST")),
+            (GOOD, Some("EST"), Err("Unknown time-zone ID: EST")),
+            (
+                "soon",
+                Some("Middle/Earth"),
+                Err("Unknown time-zone ID: Middle/Earth"),
+            ),
+            ("soon", Some("GMTX"), Err("Unknown time-zone ID: GMTX")),
+            ("soon", None, Err(PLAIN)),
+            ("soon", Some("Australia/Sydney"), Err(PLAIN)),
+            ("soon", Some("GMT+99:00"), Err(PLAIN)),
+            ("soon", Some("+25:00"), Err(PLAIN)),
+            ("soon", Some("Not A Zone"), Err(PLAIN)),
+            ("soon", Some("X"), Err(PLAIN)),
+            (GOOD, Some("UT"), Ok("2023-07-15T12:00:00.000Z")),
+        ] {
+            let got = parse_date_or_error("at", input, &FORMATS, zone, None)
+                .map_err(|error| error.to_string());
+            assert_eq!(
+                got.as_deref().map_err(String::as_str),
+                want,
+                "{input} {zone:?}"
             );
         }
     }

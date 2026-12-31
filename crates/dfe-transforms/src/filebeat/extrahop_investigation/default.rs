@@ -102,17 +102,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("extrahop.investigation.creation_time")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("extrahop.investigation.creation_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "extrahop.investigation.creation_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "extrahop.investigation.creation_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("extrahop.investigation.creation_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -183,15 +180,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("extrahop.investigation.end_time") {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("extrahop.investigation.end_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "extrahop.investigation.end_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "extrahop.investigation.end_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("extrahop.investigation.end_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -375,17 +371,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("extrahop.investigation.last_interaction_time")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("extrahop.investigation.last_interaction_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "extrahop.investigation.last_interaction_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "extrahop.investigation.last_interaction_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("extrahop.investigation.last_interaction_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -440,17 +433,14 @@ impl Transform for Default {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("extrahop.investigation.start_time")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("extrahop.investigation.start_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "extrahop.investigation.start_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "extrahop.investigation.start_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("extrahop.investigation.start_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -518,17 +508,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("extrahop.investigation.update_time")
                     {
-                        match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("extrahop.investigation.update_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "extrahop.investigation.update_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "extrahop.investigation.update_time",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("extrahop.investigation.update_time", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -478,15 +478,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("@timestamp") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "@timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("@timestamp", &date_str, &["ISO8601", "UNIX"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1658,15 +1652,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("netskope.events.modified_at") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("netskope.events.modified_at", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "netskope.events.modified_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "netskope.events.modified_at",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("netskope.events.modified_at", parsed)?;
             }
             Ok(())
         })() {

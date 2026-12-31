@@ -139,7 +139,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("timestamp") };
     if _cond {
         if let Some(date_str) = event.get_as_string("timestamp") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "timestamp",
                 &date_str,
                 &[
                     "MMM dd HH:mm:ss",
@@ -150,15 +151,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 ],
                 event.get_str("_conf.tz_offset"),
                 None,
-            ) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "timestamp".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -631,20 +625,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(date_str) = event.get_as_string("symantec_endpoint.log.begin") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "symantec_endpoint.log.begin",
                 &date_str,
                 &["yyyy-MM-dd HH:mm:ss"],
                 event.get_str("_conf.tz_offset"),
                 None,
-            ) {
-                Some(parsed) => event.set("event.start", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "symantec_endpoint.log.begin".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("event.start", parsed)?;
         }
         Ok(())
     })();
@@ -830,20 +818,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if let Some(date_str) = event.get_as_string("symantec_endpoint.log.end") {
-            match parse_date_out(
+            let parsed = parse_date_or_error(
+                "symantec_endpoint.log.end",
                 &date_str,
                 &["yyyy-MM-dd HH:mm:ss"],
                 event.get_str("_conf.tz_offset"),
                 None,
-            ) {
-                Some(parsed) => event.set("event.end", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "symantec_endpoint.log.end".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            )?;
+            event.set("event.end", parsed)?;
         }
         Ok(())
     })();
@@ -864,20 +846,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("symantec_endpoint.log.event_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "symantec_endpoint.log.event_time",
                     &date_str,
                     &["yyyy-MM-dd HH:mm:ss"],
                     event.get_str("_conf.tz_offset"),
                     None,
-                ) {
-                    Some(parsed) => event.set("symantec_endpoint.log.event_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "symantec_endpoint.log.event_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("symantec_endpoint.log.event_time", parsed)?;
             }
             Ok(())
         })();
@@ -943,20 +919,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // ignore_failure: true
         let _ = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("symantec_endpoint.log.inserted") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "symantec_endpoint.log.inserted",
                     &date_str,
                     &["yyyy-MM-dd HH:mm:ss"],
                     event.get_str("_conf.tz_offset"),
                     None,
-                ) {
-                    Some(parsed) => event.set("symantec_endpoint.log.inserted", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "symantec_endpoint.log.inserted".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("symantec_endpoint.log.inserted", parsed)?;
             }
             Ok(())
         })();
@@ -1023,20 +993,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("symantec_endpoint.log.last_update_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "symantec_endpoint.log.last_update_time",
                     &date_str,
                     &["yyyy-MM-dd HH:mm:ss"],
                     event.get_str("_conf.tz_offset"),
                     None,
-                ) {
-                    Some(parsed) => event.set("symantec_endpoint.log.last_update_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "symantec_endpoint.log.last_update_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("symantec_endpoint.log.last_update_time", parsed)?;
             }
             Ok(())
         })() {
@@ -1340,15 +1304,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("symantec_endpoint.log.signing_timestamp") {
-                match parse_date_out(&date_str, &["UNIX"], None, None) {
-                    Some(parsed) => event.set("symantec_endpoint.log.signing_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "symantec_endpoint.log.signing_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "symantec_endpoint.log.signing_timestamp",
+                    &date_str,
+                    &["UNIX"],
+                    None,
+                    None,
+                )?;
+                event.set("symantec_endpoint.log.signing_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1923,11 +1886,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("source.ip") {
         if let Some(ip_str) = event.get_string("source.ip") {
             let ip_str = ip_str.to_string();
@@ -1977,6 +1935,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.get_str("network.direction") == Some("ingress")
             && event.has_value("source")

@@ -411,15 +411,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.id.time") {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event.set("google_workspace.id.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.id.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.id.time",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.id.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -697,17 +696,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("google_workspace.calendar.end_time")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("google_workspace.calendar.event.end_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "google_workspace.calendar.end_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "google_workspace.calendar.end_time",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.calendar.event.end_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -867,17 +863,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("google_workspace.calendar.start_time")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => {
-                                event.set("google_workspace.calendar.event.start_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "google_workspace.calendar.start_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "google_workspace.calendar.start_time",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.calendar.event.start_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1097,16 +1090,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("google_workspace.calendar.requested_period_end")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event
-                                .set("google_workspace.calendar.requested_period_end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "google_workspace.calendar.requested_period_end".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "google_workspace.calendar.requested_period_end",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.calendar.requested_period_end", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1154,16 +1145,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("google_workspace.calendar.requested_period_start")
                     {
-                        match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                            Some(parsed) => event
-                                .set("google_workspace.calendar.requested_period_start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "google_workspace.calendar.requested_period_start".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "google_workspace.calendar.requested_period_start",
+                            &date_str,
+                            &["ISO8601", "UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("google_workspace.calendar.requested_period_start", parsed)?;
                     }
                     Ok(())
                 })() {

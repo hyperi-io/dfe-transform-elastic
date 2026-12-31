@@ -32,15 +32,9 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.unixTime") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.unixTime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.unixTime", &date_str, &["UNIX"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -103,15 +97,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("osquery.result.columns.atime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("file.accessed", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "osquery.result.columns.atime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "osquery.result.columns.atime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("file.accessed", parsed)?;
                     }
                     Ok(())
                 })();
@@ -122,15 +115,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("osquery.result.columns.ctime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("file.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "osquery.result.columns.ctime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "osquery.result.columns.ctime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("file.created", parsed)?;
                     }
                     Ok(())
                 })();
@@ -141,15 +133,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("osquery.result.columns.mtime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("file.mtime", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "osquery.result.columns.mtime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "osquery.result.columns.mtime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("file.mtime", parsed)?;
                     }
                     Ok(())
                 })();

@@ -233,29 +233,22 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("@timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "@timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("@timestamp", &date_str, &["ISO8601"], None, None)?;
+                    event.set("event.created", parsed)?;
                 }
                 Ok(())
             })();
 
             if let Some(date_str) = event.get_as_string("suricata.eve.timestamp") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "suricata.eve.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "suricata.eve.timestamp",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             // ignore_failure: true
@@ -1061,29 +1054,27 @@ impl Transform for Default {
                 let _cond = { event.has_value("suricata.eve.tls.notafter") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("suricata.eve.tls.notafter") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("tls.server.not_after", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "suricata.eve.tls.notafter".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "suricata.eve.tls.notafter",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tls.server.not_after", parsed)?;
                     }
                 }
                 let _cond = { event.has_value("suricata.eve.tls.notbefore") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("suricata.eve.tls.notbefore") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("tls.server.not_before", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "suricata.eve.tls.notbefore".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "suricata.eve.tls.notbefore",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tls.server.not_before", parsed)?;
                     }
                 }
                 let v = json!(
@@ -1382,15 +1373,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp_.created_at") {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd", "yyyy_MM_dd"], None, None) {
-                            Some(parsed) => event.set("suricata.eve.alert.created_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp_.created_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "_tmp_.created_at",
+                            &date_str,
+                            &["yyyy-MM-dd", "yyyy_MM_dd"],
+                            None,
+                            None,
+                        )?;
+                        event.set("suricata.eve.alert.created_at", parsed)?;
                     }
                     Ok(())
                 })();
@@ -1415,15 +1405,14 @@ impl Transform for Default {
                 // ignore_failure: true
                 let _ = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("_tmp_.updated_at") {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd", "yyyy_MM_dd"], None, None) {
-                            Some(parsed) => event.set("suricata.eve.alert.updated_at", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "_tmp_.updated_at".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "_tmp_.updated_at",
+                            &date_str,
+                            &["yyyy-MM-dd", "yyyy_MM_dd"],
+                            None,
+                            None,
+                        )?;
+                        event.set("suricata.eve.alert.updated_at", parsed)?;
                     }
                     Ok(())
                 })();
@@ -1517,15 +1506,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("suricata.eve.flow.start") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "suricata.eve.flow.start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "suricata.eve.flow.start",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
                 Ok(())
             })();
@@ -1533,15 +1521,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("suricata.eve.flow.end") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "suricata.eve.flow.end".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "suricata.eve.flow.end",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
                 Ok(())
             })();

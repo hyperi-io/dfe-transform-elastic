@@ -92,7 +92,8 @@ impl Transform for Default {
             event.rename("@timestamp", "event.created")?;
 
             if let Some(date_str) = event.get_as_string("redis.log.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "redis.log.timestamp",
                     &date_str,
                     &[
                         "dd MMM yyyy H:m:s.SSS",
@@ -102,15 +103,8 @@ impl Transform for Default {
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "redis.log.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             // ignore_failure: true

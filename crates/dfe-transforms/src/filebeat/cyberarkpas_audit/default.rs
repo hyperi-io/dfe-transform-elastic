@@ -136,15 +136,14 @@ impl Transform for Default {
                         if let Some(date_str) =
                             event.get_as_string("cyberarkpas.audit.IsoTimestamp")
                         {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "cyberarkpas.audit.IsoTimestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            let parsed = parse_date_or_error(
+                                "cyberarkpas.audit.IsoTimestamp",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_tmp.timestamp", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -182,7 +181,8 @@ impl Transform for Default {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("cyberarkpas.audit.Timestamp") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "cyberarkpas.audit.Timestamp",
                                 &date_str,
                                 &[
                                     "MMM dd HH:mm:ss",
@@ -205,15 +205,8 @@ impl Transform for Default {
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "cyberarkpas.audit.Timestamp".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("_tmp.timestamp", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -252,7 +245,8 @@ impl Transform for Default {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("_tmp.syslog_ts") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "_tmp.syslog_ts",
                                 &date_str,
                                 &[
                                     "MMM dd HH:mm:ss",
@@ -275,15 +269,8 @@ impl Transform for Default {
                                 ],
                                 None,
                                 None,
-                            ) {
-                                Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_tmp.syslog_ts".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("_tmp.timestamp", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -319,7 +306,8 @@ impl Transform for Default {
                     // on_failure: 1 handler(s)
                     if let Err(err) = (|| -> Result<()> {
                         if let Some(date_str) = event.get_as_string("_tmp.syslog_ts") {
-                            match parse_date_out(
+                            let parsed = parse_date_or_error(
+                                "_tmp.syslog_ts",
                                 &date_str,
                                 &[
                                     "MMM dd HH:mm:ss",
@@ -342,15 +330,8 @@ impl Transform for Default {
                                 ],
                                 event.get_str("event.timezone"),
                                 None,
-                            ) {
-                                Some(parsed) => event.set("_tmp.timestamp", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_tmp.syslog_ts".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
+                            )?;
+                            event.set("_tmp.timestamp", parsed)?;
                         }
                         Ok(())
                     })() {

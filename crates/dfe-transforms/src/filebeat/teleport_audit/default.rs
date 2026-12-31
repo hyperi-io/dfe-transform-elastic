@@ -148,15 +148,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     let _cond = { event.has_value("teleport.audit.time") };
     if _cond {
         if let Some(date_str) = event.get_as_string("teleport.audit.time") {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("@timestamp", parsed)?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path: "teleport.audit.time".into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed =
+                parse_date_or_error("teleport.audit.time", &date_str, &["ISO8601"], None, None)?;
+            event.set("@timestamp", parsed)?;
         }
     }
 
@@ -1619,15 +1613,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("teleport.audit.session_start") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "teleport.audit.session_start".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "teleport.audit.session_start",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
                 Ok(())
             })();
@@ -1641,15 +1634,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("teleport.audit.session_stop") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "teleport.audit.session_stop".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "teleport.audit.session_stop",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
                 Ok(())
             })();
@@ -3522,11 +3514,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         Ok(())
     })();
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("teleport.audit.method") {
         event.rename("teleport.audit.method", "http.request.method")?;
     }
@@ -3539,6 +3526,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         Ok(())
     })();
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // ignore_failure: true
     let _ = (|| -> Result<()> {
         if event.has_value("teleport.audit.raw_query") {

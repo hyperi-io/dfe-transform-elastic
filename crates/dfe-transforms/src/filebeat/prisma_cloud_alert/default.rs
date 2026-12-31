@@ -217,91 +217,37 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("prisma_cloud.alert.attribution.event_list")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
+            foreach_array(
+                event,
+                "prisma_cloud.alert.attribution.event_list",
+                |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.event_ts") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.event_ts",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.ts", parsed)?;
                         }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) = event.get_as_string("_ingest._value.event_ts") {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => event.set("_ingest._value.ts", parsed)?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.event_ts".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.remove("_ingest._value.event_ts");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.remove("_ingest._value.event_ts");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                             event.remove("_ingest");
                         }
                     }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "prisma_cloud.alert.attribution.event_list",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                    Ok(())
+                },
+            )?;
             Ok(())
         })();
     }
@@ -370,17 +316,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("prisma_cloud.alert.attribution.resourceCreatedOn")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_cloud.alert.attribution.resource.created_on", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "prisma_cloud.alert.attribution.resourceCreatedOn".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "prisma_cloud.alert.attribution.resourceCreatedOn",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_cloud.alert.attribution.resource.created_on", parsed)?;
             }
             Ok(())
         })() {
@@ -467,15 +410,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.alertTime") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.alertTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.alertTime", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("prisma_cloud.alert.time", parsed)?;
             }
             Ok(())
         })() {
@@ -528,15 +465,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.dismissalUntilTs") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.dismissal.until_ts", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.dismissalUntilTs".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.dismissalUntilTs",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_cloud.alert.dismissal.until_ts", parsed)?;
             }
             Ok(())
         })() {
@@ -581,15 +517,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.eventOccurred") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.event_occurred", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.eventOccurred".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.eventOccurred", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("prisma_cloud.alert.event_occurred", parsed)?;
             }
             Ok(())
         })() {
@@ -629,15 +559,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.firstSeen") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.first_seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.firstSeen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.firstSeen", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("prisma_cloud.alert.first_seen", parsed)?;
             }
             Ok(())
         })() {
@@ -709,92 +633,33 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event.get("prisma_cloud.alert.history").cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+            foreach_array(event, "prisma_cloud.alert.history", |event| {
+                // on_failure: 1 handler(s)
+                if let Err(err) = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.modifiedOn") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.modifiedOn",
+                            &date_str,
+                            &["UNIX_MS"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.modified_on", parsed)?;
                     }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
-                        }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) = event.get_as_string("_ingest._value.modifiedOn")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.modified_on", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.modifiedOn".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.remove("_ingest._value.modifiedOn");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
+                    Ok(())
+                })() {
+                    event.set("_ingest.on_failure_message", err.to_string())?;
+                    event.set("_ingest.on_failure_processor_type", "date")?;
+                    event.remove("_ingest._value.modifiedOn");
+                    event.remove("_ingest.on_failure_message");
+                    event.remove("_ingest.on_failure_processor_type");
+                    event.remove("_ingest.on_failure_processor_tag");
+                    if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                        event.remove("_ingest");
                     }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "prisma_cloud.alert.history",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
                 }
-            }
+                Ok(())
+            })?;
             Ok(())
         })();
     }
@@ -832,15 +697,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.lastSeen") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.last.seen", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.lastSeen".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.lastSeen", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("prisma_cloud.alert.last.seen", parsed)?;
             }
             Ok(())
         })() {
@@ -888,15 +747,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.lastUpdated") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.lastUpdated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.lastUpdated", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -936,15 +789,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.lastUpdated") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.last.updated", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.lastUpdated".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.lastUpdated", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("prisma_cloud.alert.last.updated", parsed)?;
             }
             Ok(())
         })() {
@@ -1563,15 +1410,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.policy.createdOn") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.policy.created_on", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.policy.createdOn".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.policy.createdOn",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_cloud.alert.policy.created_on", parsed)?;
             }
             Ok(())
         })() {
@@ -1732,17 +1578,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.policy.lastModifiedOn") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_cloud.alert.policy.last_modified_on", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.policy.lastModifiedOn".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.policy.lastModifiedOn",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_cloud.alert.policy.last_modified_on", parsed)?;
             }
             Ok(())
         })() {
@@ -2005,17 +1848,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.policy.ruleLastModifiedOn") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_cloud.alert.policy.rule.last_modified_on", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.policy.ruleLastModifiedOn".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.policy.ruleLastModifiedOn",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_cloud.alert.policy.rule.last_modified_on", parsed)?;
             }
             Ok(())
         })() {
@@ -2339,15 +2179,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("prisma_cloud.alert.resource.resourceTs") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("prisma_cloud.alert.resource.ts", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "prisma_cloud.alert.resource.resourceTs".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "prisma_cloud.alert.resource.resourceTs",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_cloud.alert.resource.ts", parsed)?;
             }
             Ok(())
         })() {
@@ -2498,11 +2337,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })();
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("prisma_cloud.alert.risk_detail.policy_scores")
@@ -2749,6 +2583,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         })();
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("prisma_cloud.alert.risk_detail.policy_scores")
@@ -2966,94 +2805,37 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("prisma_cloud.alert.risk_detail.policy_scores")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
+            foreach_array(
+                event,
+                "prisma_cloud.alert.risk_detail.policy_scores",
+                |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.createdOn") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.createdOn",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.created.on", parsed)?;
                         }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) = event.get_as_string("_ingest._value.createdOn")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.created.on", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.createdOn".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.remove("_ingest._value.createdOn");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.remove("_ingest._value.createdOn");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                             event.remove("_ingest");
                         }
                     }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "prisma_cloud.alert.risk_detail.policy_scores",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                    Ok(())
+                },
+            )?;
             Ok(())
         })();
     }
@@ -3250,95 +3032,38 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("prisma_cloud.alert.risk_detail.policy_scores")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
+            foreach_array(
+                event,
+                "prisma_cloud.alert.risk_detail.policy_scores",
+                |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.lastModifiedOn")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.lastModifiedOn",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.last_modified.on", parsed)?;
                         }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.lastModifiedOn")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.last_modified.on", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.lastModifiedOn".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.remove("_ingest._value.lastModifiedOn");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.remove("_ingest._value.lastModifiedOn");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                             event.remove("_ingest");
                         }
                     }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "prisma_cloud.alert.risk_detail.policy_scores",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                    Ok(())
+                },
+            )?;
             Ok(())
         })();
     }
@@ -3972,95 +3697,39 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     if _cond {
         // ignore_failure: true
         let _ = (|| -> Result<()> {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("prisma_cloud.alert.risk_detail.policy_scores")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
+            foreach_array(
+                event,
+                "prisma_cloud.alert.risk_detail.policy_scores",
+                |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.ruleLastModifiedOn")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.ruleLastModifiedOn",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.rule.last_modified_on", parsed)?;
                         }
-                        event.set("_ingest._value", item)?;
-                        // on_failure: 1 handler(s)
-                        if let Err(err) = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.ruleLastModifiedOn")
-                            {
-                                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.rule.last_modified_on", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.ruleLastModifiedOn".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })() {
-                            event.set("_ingest.on_failure_message", err.to_string())?;
-                            event.set("_ingest.on_failure_processor_type", "date")?;
-                            event.remove("_ingest._value.ruleLastModifiedOn");
-                            event.remove("_ingest.on_failure_message");
-                            event.remove("_ingest.on_failure_processor_type");
-                            event.remove("_ingest.on_failure_processor_tag");
-                            if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                event.remove("_ingest");
-                            }
-                        }
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.remove("_ingest._value.ruleLastModifiedOn");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
                             event.remove("_ingest");
                         }
                     }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "prisma_cloud.alert.risk_detail.policy_scores",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                    Ok(())
+                },
+            )?;
             Ok(())
         })();
     }

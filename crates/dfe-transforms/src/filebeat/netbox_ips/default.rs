@@ -148,30 +148,23 @@ impl Transform for Default {
             let _cond = { event.has_value("netbox.created") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("netbox.created") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("netbox.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "netbox.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("netbox.created", &date_str, &["ISO8601"], None, None)?;
+                    event.set("netbox.created", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("netbox.last_updated") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("netbox.last_updated") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("netbox.last_updated", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "netbox.last_updated".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "netbox.last_updated",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("netbox.last_updated", parsed)?;
                 }
             }
 

@@ -228,16 +228,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.properties.ActivityDate") {
-                        match parse_date_out(&date_str, &["M/d/yyyy h:mm:ss a"], None, None) {
-                            Some(parsed) => event
-                                .set("microsoft_intune.audit.properties.activity_date", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.properties.ActivityDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.properties.ActivityDate",
+                            &date_str,
+                            &["M/d/yyyy h:mm:ss a"],
+                            None,
+                            None,
+                        )?;
+                        event.set("microsoft_intune.audit.properties.activity_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -702,15 +700,9 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.time") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("microsoft_intune.audit.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed =
+                            parse_date_or_error("json.time", &date_str, &["ISO8601"], None, None)?;
+                        event.set("microsoft_intune.audit.time", parsed)?;
                     }
                     Ok(())
                 })() {

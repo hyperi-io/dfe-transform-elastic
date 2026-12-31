@@ -56,7 +56,8 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("azure.signinlogs.time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "azure.signinlogs.time",
                     &date_str,
                     &[
                         "ISO8601",
@@ -67,15 +68,8 @@ impl Transform for Default {
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "azure.signinlogs.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("azure.signinlogs.time");

@@ -538,22 +538,14 @@ impl Transform for Decryption {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_after")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.certificate.not_after",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("panw.panos.certificate.not_after", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.certificate.not_after".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.certificate.not_after", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -587,22 +579,14 @@ impl Transform for Decryption {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_after")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.certificate.not_after",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("panw.panos.certificate.not_after", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.certificate.not_after".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.certificate.not_after", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -636,22 +620,14 @@ impl Transform for Decryption {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_before")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.certificate.not_before",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("panw.panos.certificate.not_before", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.certificate.not_before".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.certificate.not_before", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -685,22 +661,14 @@ impl Transform for Decryption {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_before")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.certificate.not_before",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("panw.panos.certificate.not_before", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.certificate.not_before".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.certificate.not_before", parsed)?;
                     }
                     Ok(())
                 })() {

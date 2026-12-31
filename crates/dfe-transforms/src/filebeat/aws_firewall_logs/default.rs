@@ -33,15 +33,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.event.timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.event.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.event.timestamp",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -516,30 +515,28 @@ impl Transform for Default {
             let _cond = { event.has_value("json.event.tls.notafter") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.event.tls.notafter") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("tls.server.not_after", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.event.tls.notafter".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.event.tls.notafter",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("tls.server.not_after", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("json.event.tls.notbefore") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.event.tls.notbefore") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("tls.server.not_before", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.event.tls.notbefore".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.event.tls.notbefore",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("tls.server.not_before", parsed)?;
                 }
             }
 

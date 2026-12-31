@@ -18,14 +18,14 @@ impl Transform for Default {
         let outcome = (|event: &mut dfe_runtime::Event| -> Result<TransformResult> {
             {
                 let mut ran_to_end = false;
-                let outcome = steps_60(event, &mut ran_to_end)?;
+                let outcome = steps_58(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
             }
             {
                 let mut ran_to_end = false;
-                let outcome = steps_61(event, &mut ran_to_end)?;
+                let outcome = steps_59(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
@@ -89,15 +89,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -459,15 +458,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -622,15 +620,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -780,15 +777,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1081,15 +1077,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -1859,15 +1854,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -2169,15 +2163,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -2349,15 +2342,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -2452,15 +2444,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2733,15 +2724,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2828,11 +2818,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.actor.module.signature_value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -2940,6 +2925,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.actor.module.size") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -4085,15 +4075,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4751,93 +4740,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.accessed", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.accessed", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.accessed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_accessed",
-                        )?;
-                        event.remove("_ingest._value.accessed");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_accessed",
                 )?;
+                event.remove("_ingest._value.accessed");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -5162,93 +5095,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_created",
                 )?;
+                event.remove("_ingest._value.created");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -5347,93 +5224,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.modified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_modified",
-                        )?;
-                        event.remove("_ingest._value.modified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_modified",
                 )?;
+                event.remove("_ingest._value.modified");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -5532,97 +5353,37 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.rep_discovered_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.rep_discovered_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.rep_discovered_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.rep_discovered_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.rep_discovered_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_rep_discovered_date",
-                        )?;
-                        event.remove("_ingest._value.rep_discovered_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_rep_discovered_date",
                 )?;
+                event.remove("_ingest._value.rep_discovered_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -5852,97 +5613,38 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.signature_created_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.signature_created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.signature_created_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.signature_created_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.signature_created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_signature_created_date",
-                        )?;
-                        event.remove("_ingest._value.signature_created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_signature_created_date",
                 )?;
+                event.remove("_ingest._value.signature_created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -6871,11 +6573,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.ipv6s").is_some_and(|v| v.is_array()) };
     if _cond {
         {
@@ -7289,6 +6986,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.files", |event| {
@@ -7464,15 +7166,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -7882,15 +7583,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -8013,15 +7713,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -8146,15 +7845,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -8410,15 +8108,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -9125,15 +8822,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -9435,15 +9131,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.created", parsed)?;
             }
             Ok(())
         })() {
@@ -9538,15 +9233,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -9641,15 +9335,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -9894,15 +9587,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -10146,11 +9838,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -10261,6 +9948,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.type_id") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -10711,15 +10403,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -11021,15 +10712,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -11124,15 +10814,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -11227,15 +10916,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -11480,15 +11168,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -12168,15 +11855,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -12478,15 +12164,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -12631,15 +12316,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -12734,15 +12418,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -12988,17 +12671,14 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.parent.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -13292,11 +12972,6 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.parent.module.src_ip") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -13407,6 +13082,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("ses.parent.module.url.category_ids")
@@ -14350,15 +14030,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -14938,15 +14617,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -15312,15 +14990,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -15448,15 +15125,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -15584,15 +15260,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -15848,15 +15523,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -16630,15 +16304,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -16940,15 +16613,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -17093,15 +16765,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -17196,15 +16867,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -17450,17 +17120,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.process.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -17597,11 +17264,6 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("ses.process.module.signature_value_ids")
@@ -17709,6 +17371,11 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.process.module.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -18812,15 +18479,14 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -19681,15 +19347,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.created") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.created",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.created", parsed)?;
             }
             Ok(())
         })() {
@@ -19885,15 +19550,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.cve.published") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.cve.published", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.cve.published".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.cve.published",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.cve.published", parsed)?;
             }
             Ok(())
         })() {
@@ -20526,15 +20190,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.modified") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.modified",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -21551,15 +21214,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.scan_end") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.scan_end", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.scan_end".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.scan_end",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.scan_end", parsed)?;
             }
             Ok(())
         })() {
@@ -21610,15 +21272,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.scan_start") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.scan_start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.scan_start".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.scan_start",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.scan_start", parsed)?;
             }
             Ok(())
         })() {
@@ -22008,11 +21669,6 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ses.verdict_id") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -22062,6 +21718,11 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && [
@@ -23632,17 +23293,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.client_certificate.end_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.client_certificate.end_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.client_certificate.end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.client_certificate.end_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.client_certificate.end_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23739,17 +23397,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.client_certificate.start_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.client_certificate.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.client_certificate.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.client_certificate.start_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.client_certificate.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -23946,17 +23601,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.server_certificate.end_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.server_certificate.end_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.server_certificate.end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.server_certificate.end_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.server_certificate.end_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -24053,17 +23705,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.server_certificate.start_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.server_certificate.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.server_certificate.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.server_certificate.start_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.server_certificate.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26123,15 +25772,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.accessed") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.accessed", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.accessed".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.accessed", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26429,15 +26077,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.created") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.created", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26579,15 +26226,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.modified") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.modified", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.modified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.modified", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26679,15 +26325,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.rep_discovered_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.rep_discovered_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.rep_discovered_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.rep_discovered_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26932,15 +26577,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.signature_created_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.signature_created_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.signature_created_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.signature_created_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -27725,15 +27369,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.policy.effective_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.policy.effective_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.policy.effective_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.policy.effective_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.policy.effective_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28176,11 +27819,6 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
         // End nested pipeline: "pipeline_object_process"
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["8032", "8033"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -28249,15 +27887,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_key.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_key.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_key.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_key.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_key.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28359,15 +27996,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_key_result.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_key_result.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_key_result.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_key_result.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_key_result.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28533,15 +28169,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_value.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_value.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_value.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_value.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_value.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28750,15 +28385,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_value_result.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_value_result.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_value_result.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_value_result.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_value_result.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -28861,6 +28495,11 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
         // End nested pipeline: "pipeline_object_registry"
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && [
@@ -30477,11 +30116,6 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
         // End nested pipeline: "pipeline_object_source"
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && [
@@ -31501,7 +31135,7 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.emails").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.emails", |event| {
@@ -31772,93 +31406,37 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.accessed", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.accessed", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.accessed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_accessed",
-                        )?;
-                        event.remove("_ingest._value.accessed");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_accessed",
                 )?;
+                event.remove("_ingest._value.accessed");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -32183,93 +31761,37 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_created",
                 )?;
+                event.remove("_ingest._value.created");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -32368,93 +31890,37 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.modified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_modified",
-                        )?;
-                        event.remove("_ingest._value.modified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_modified",
                 )?;
+                event.remove("_ingest._value.modified");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -32553,97 +32019,37 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.rep_discovered_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.rep_discovered_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.rep_discovered_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.rep_discovered_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.rep_discovered_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_rep_discovered_date",
-                        )?;
-                        event.remove("_ingest._value.rep_discovered_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_rep_discovered_date",
                 )?;
+                event.remove("_ingest._value.rep_discovered_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -32873,97 +32279,38 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.signature_created_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.signature_created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.signature_created_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.signature_created_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.signature_created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_signature_created_date",
-                        )?;
-                        event.remove("_ingest._value.signature_created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_signature_created_date",
                 )?;
+                event.remove("_ingest._value.signature_created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -33892,11 +33239,6 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_18(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.ipv6s").is_some_and(|v| v.is_array()) };
     if _cond {
         {
@@ -34310,6 +33652,11 @@ fn steps_18(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.files", |event| {
@@ -34478,7 +33825,7 @@ fn steps_18(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_19(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_18(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ses.category_name", json!("License"))?;
     let _cond = { event.get_str("ses.days_left") != Some("") };
     if _cond {
@@ -35118,14 +34465,14 @@ fn steps_19(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_cybox"
         {
             let mut ran_to_end = false;
-            let outcome = steps_17(event, &mut ran_to_end)?;
+            let outcome = steps_16(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_18(event, &mut ran_to_end)?;
+            let outcome = steps_17(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -36003,15 +35350,14 @@ fn steps_19(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.license.end_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.license.end_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.license.end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.license.end_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.license.end_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -36053,15 +35399,14 @@ fn steps_19(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.license.start_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.license.start_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.license.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.license.start_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.license.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -36154,7 +35499,7 @@ fn steps_19(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_20(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_19(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["30", "31"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -37990,7 +37335,7 @@ fn steps_20(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_20(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.emails").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.emails", |event| {
@@ -38261,93 +37606,37 @@ fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.accessed", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.accessed", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.accessed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_accessed",
-                        )?;
-                        event.remove("_ingest._value.accessed");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_accessed",
                 )?;
+                event.remove("_ingest._value.accessed");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -38672,93 +37961,37 @@ fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_created",
                 )?;
+                event.remove("_ingest._value.created");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -38857,93 +38090,37 @@ fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.modified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_modified",
-                        )?;
-                        event.remove("_ingest._value.modified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_modified",
                 )?;
+                event.remove("_ingest._value.modified");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -39042,97 +38219,37 @@ fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.rep_discovered_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.rep_discovered_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.rep_discovered_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.rep_discovered_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.rep_discovered_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_rep_discovered_date",
-                        )?;
-                        event.remove("_ingest._value.rep_discovered_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_rep_discovered_date",
                 )?;
+                event.remove("_ingest._value.rep_discovered_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -39362,97 +38479,38 @@ fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.signature_created_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.signature_created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.signature_created_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.signature_created_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.signature_created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_signature_created_date",
-                        )?;
-                        event.remove("_ingest._value.signature_created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_signature_created_date",
                 )?;
+                event.remove("_ingest._value.signature_created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -40381,11 +39439,6 @@ fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_22(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.ipv6s").is_some_and(|v| v.is_array()) };
     if _cond {
         {
@@ -40799,6 +39852,11 @@ fn steps_22(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_21(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.files", |event| {
@@ -40967,22 +40025,21 @@ fn steps_22(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_22(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ses.file.accessed") && event.get_str("ses.file.accessed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -41392,15 +40449,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -41523,15 +40579,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -41656,15 +40711,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -41920,15 +40974,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -42635,15 +41688,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -42945,15 +41997,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.created", parsed)?;
             }
             Ok(())
         })() {
@@ -43048,15 +42099,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -43151,15 +42201,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -43404,15 +42453,14 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -43656,11 +42704,6 @@ fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_24(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -43771,6 +42814,11 @@ fn steps_24(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_23(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.type_id") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -44201,7 +43249,7 @@ fn steps_24(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_24(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ses.parent.cmd_line") };
     if _cond {
         event.append_unique(
@@ -44221,15 +43269,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -44531,15 +43578,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -44634,15 +43680,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -44737,15 +43782,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -44990,15 +44034,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -45678,15 +44721,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -45988,15 +45030,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -46141,15 +45182,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -46244,15 +45284,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -46498,17 +45537,14 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.parent.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -46802,11 +45838,6 @@ fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_26(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.parent.module.src_ip") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -46917,6 +45948,11 @@ fn steps_26(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_25(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("ses.parent.module.url.category_ids")
@@ -47860,15 +46896,14 @@ fn steps_26(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -48428,7 +47463,7 @@ fn steps_26(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_27(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_26(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ses.category_name", json!("Application Activity"))?;
     let _cond = { event.get_str("ses.type_id") == Some("5") };
     if _cond {
@@ -49870,14 +48905,14 @@ fn steps_27(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_cybox"
         {
             let mut ran_to_end = false;
-            let outcome = steps_21(event, &mut ran_to_end)?;
+            let outcome = steps_20(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_22(event, &mut ran_to_end)?;
+            let outcome = steps_21(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -50700,14 +49735,14 @@ fn steps_27(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_file"
         {
             let mut ran_to_end = false;
-            let outcome = steps_23(event, &mut ran_to_end)?;
+            let outcome = steps_22(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_24(event, &mut ran_to_end)?;
+            let outcome = steps_23(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -50723,14 +49758,14 @@ fn steps_27(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_parent"
         {
             let mut ran_to_end = false;
-            let outcome = steps_25(event, &mut ran_to_end)?;
+            let outcome = steps_24(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_26(event, &mut ran_to_end)?;
+            let outcome = steps_25(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -50741,7 +49776,7 @@ fn steps_27(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_28(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_27(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["4"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -50757,15 +49792,14 @@ fn steps_28(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.policy.effective_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.policy.effective_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.policy.effective_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.policy.effective_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.policy.effective_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -53044,7 +52078,7 @@ fn steps_28(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_28(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.emails").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.emails", |event| {
@@ -53315,93 +52349,37 @@ fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.accessed", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.accessed", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.accessed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_accessed",
-                        )?;
-                        event.remove("_ingest._value.accessed");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_accessed",
                 )?;
+                event.remove("_ingest._value.accessed");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -53726,93 +52704,37 @@ fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_created",
                 )?;
+                event.remove("_ingest._value.created");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -53911,93 +52833,37 @@ fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.modified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_modified",
-                        )?;
-                        event.remove("_ingest._value.modified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_modified",
                 )?;
+                event.remove("_ingest._value.modified");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -54096,97 +52962,37 @@ fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.rep_discovered_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.rep_discovered_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.rep_discovered_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.rep_discovered_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.rep_discovered_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_rep_discovered_date",
-                        )?;
-                        event.remove("_ingest._value.rep_discovered_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_rep_discovered_date",
                 )?;
+                event.remove("_ingest._value.rep_discovered_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -54416,97 +53222,38 @@ fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.signature_created_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.signature_created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.signature_created_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.signature_created_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.signature_created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_signature_created_date",
-                        )?;
-                        event.remove("_ingest._value.signature_created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_signature_created_date",
                 )?;
+                event.remove("_ingest._value.signature_created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -55435,11 +54182,6 @@ fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_30(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.ipv6s").is_some_and(|v| v.is_array()) };
     if _cond {
         {
@@ -55853,6 +54595,11 @@ fn steps_30(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_29(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.files", |event| {
@@ -56021,22 +54768,21 @@ fn steps_30(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_30(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ses.file.accessed") && event.get_str("ses.file.accessed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -56446,15 +55192,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -56577,15 +55322,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -56710,15 +55454,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -56974,15 +55717,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -57689,15 +56431,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -57999,15 +56740,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.created", parsed)?;
             }
             Ok(())
         })() {
@@ -58102,15 +56842,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -58205,15 +56944,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -58458,15 +57196,14 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -58710,11 +57447,6 @@ fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_32(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -58825,6 +57557,11 @@ fn steps_32(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_31(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.type_id") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -59255,7 +57992,7 @@ fn steps_32(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_33(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_32(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ses.category_name", json!("Audit"))?;
     let _cond = { event.get_str("ses.type_id") == Some("20") };
     if _cond {
@@ -59958,14 +58695,14 @@ fn steps_33(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_cybox"
         {
             let mut ran_to_end = false;
-            let outcome = steps_29(event, &mut ran_to_end)?;
+            let outcome = steps_28(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_30(event, &mut ran_to_end)?;
+            let outcome = steps_29(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -60787,14 +59524,14 @@ fn steps_33(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_file"
         {
             let mut ran_to_end = false;
-            let outcome = steps_31(event, &mut ran_to_end)?;
+            let outcome = steps_30(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_32(event, &mut ran_to_end)?;
+            let outcome = steps_31(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -60816,15 +59553,14 @@ fn steps_33(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.policy.effective_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.policy.effective_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.policy.effective_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.policy.effective_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.policy.effective_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -61248,7 +59984,7 @@ fn steps_33(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_34(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_33(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["20", "21", "22"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -63084,7 +61820,7 @@ fn steps_34(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_34(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ses.actor.cmd_line") };
     if _cond {
         event.append_unique(
@@ -63104,15 +61840,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -63474,15 +62209,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -63637,15 +62371,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -63795,15 +62528,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -64096,15 +62828,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -64874,15 +63605,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -65184,15 +63914,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -65364,15 +64093,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -65467,15 +64195,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -65748,15 +64475,14 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.module.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.module.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -65843,11 +64569,6 @@ fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_36(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.actor.module.signature_value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -65955,6 +64676,11 @@ fn steps_36(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_35(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.actor.module.size") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -67100,15 +65826,14 @@ fn steps_36(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.actor.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.actor.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.actor.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.actor.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.actor.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -67495,7 +66220,7 @@ fn steps_36(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_36(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.emails").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.emails", |event| {
@@ -67766,93 +66491,37 @@ fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.accessed", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.accessed", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.accessed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_accessed",
-                        )?;
-                        event.remove("_ingest._value.accessed");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_accessed",
                 )?;
+                event.remove("_ingest._value.accessed");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -68177,93 +66846,37 @@ fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_created",
                 )?;
+                event.remove("_ingest._value.created");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -68362,93 +66975,37 @@ fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.modified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_modified",
-                        )?;
-                        event.remove("_ingest._value.modified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_modified",
                 )?;
+                event.remove("_ingest._value.modified");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -68547,97 +67104,37 @@ fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.rep_discovered_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.rep_discovered_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.rep_discovered_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.rep_discovered_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.rep_discovered_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_rep_discovered_date",
-                        )?;
-                        event.remove("_ingest._value.rep_discovered_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_rep_discovered_date",
                 )?;
+                event.remove("_ingest._value.rep_discovered_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -68867,97 +67364,38 @@ fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.signature_created_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.signature_created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.signature_created_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.signature_created_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.signature_created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_signature_created_date",
-                        )?;
-                        event.remove("_ingest._value.signature_created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_signature_created_date",
                 )?;
+                event.remove("_ingest._value.signature_created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -69886,11 +68324,6 @@ fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_38(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.ipv6s").is_some_and(|v| v.is_array()) };
     if _cond {
         {
@@ -70304,6 +68737,11 @@ fn steps_38(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_37(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.files", |event| {
@@ -70472,22 +68910,21 @@ fn steps_38(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_38(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ses.file.accessed") && event.get_str("ses.file.accessed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -70897,15 +69334,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -71028,15 +69464,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -71161,15 +69596,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -71425,15 +69859,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -72140,15 +70573,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -72450,15 +70882,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.created", parsed)?;
             }
             Ok(())
         })() {
@@ -72553,15 +70984,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -72656,15 +71086,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -72909,15 +71338,14 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.file_result.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.file_result.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.file_result.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.file_result.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.file_result.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -73161,11 +71589,6 @@ fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_40(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -73276,6 +71699,11 @@ fn steps_40(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_39(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.file_result.type_id") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -73706,7 +72134,7 @@ fn steps_40(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_40(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ses.parent.cmd_line") };
     if _cond {
         event.append_unique(
@@ -73726,15 +72154,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -74036,15 +72463,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -74139,15 +72565,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -74242,15 +72667,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -74495,15 +72919,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -75183,15 +73606,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -75493,15 +73915,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -75646,15 +74067,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -75749,15 +74169,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -76003,17 +74422,14 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.parent.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -76307,11 +74723,6 @@ fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_42(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.parent.module.src_ip") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -76422,6 +74833,11 @@ fn steps_42(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_41(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("ses.parent.module.url.category_ids")
@@ -77365,15 +75781,14 @@ fn steps_42(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.parent.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.parent.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.parent.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.parent.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.parent.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -77933,7 +76348,7 @@ fn steps_42(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_42(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ses.process.cmd_line") };
     if _cond {
         event.append_unique(
@@ -77953,15 +76368,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -78327,15 +76741,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -78463,15 +76876,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -78599,15 +77011,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -78863,15 +77274,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -79645,15 +78055,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -79955,15 +78364,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -80108,15 +78516,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -80211,15 +78618,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -80465,17 +78871,14 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.process.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -80612,11 +79015,6 @@ fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_44(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("ses.process.module.signature_value_ids")
@@ -80724,6 +79122,11 @@ fn steps_44(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_43(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.process.module.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -81827,15 +80230,14 @@ fn steps_44(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -82387,7 +80789,7 @@ fn steps_44(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_44(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ses.category_name", json!("System Activity"))?;
     let _cond = { event.get_str("ses.type_id") == Some("8000") };
     if _cond {
@@ -82607,15 +81009,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory.accessed") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory.accessed",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -82928,15 +81329,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory.created") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory.created",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory.created", parsed)?;
             }
             Ok(())
         })() {
@@ -83061,15 +81461,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory.modified") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory.modified",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -83197,15 +81596,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory.rep_discovered_date") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory.rep_discovered_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -83461,15 +81859,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory.signature_created_date") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory.signature_created_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -84268,15 +82665,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory_result.accessed") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory_result.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory_result.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory_result.accessed",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory_result.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -84589,15 +82985,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory_result.created") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory_result.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory_result.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory_result.created",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory_result.created", parsed)?;
             }
             Ok(())
         })() {
@@ -84725,15 +83120,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory_result.modified") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.directory_result.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory_result.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory_result.modified",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory_result.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -84851,17 +83245,14 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.directory_result.rep_discovered_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.directory_result.rep_discovered_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory_result.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory_result.rep_discovered_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory_result.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -85109,11 +83500,6 @@ fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.directory_result.signature_created_date")
             && event.get_str("ses.directory_result.signature_created_date") != Some("")
@@ -85124,17 +83510,14 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("ses.directory_result.signature_created_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.directory_result.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.directory_result.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.directory_result.signature_created_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.directory_result.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -85254,6 +83637,11 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_45(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.directory_result.signature_value") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -86460,15 +84848,14 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.file.accessed") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.file.accessed",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -86781,15 +85168,14 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.file.created") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.file.created",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -86917,15 +85303,14 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.file.modified") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.file.modified",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -87044,17 +85429,14 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("ses.remote_process.file.rep_discovered_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.remote_process.file.rep_discovered_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.file.rep_discovered_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -87312,17 +85694,14 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("ses.remote_process.file.signature_created_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.remote_process.file.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.file.signature_created_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -87892,11 +86271,6 @@ fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.remote_process.file.url.port") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -88102,6 +86476,11 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_46(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.remote_process.integrity_id") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -88160,15 +86539,14 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.module.accessed") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.module.accessed",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -88473,15 +86851,14 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.module.created") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.module.created",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -88626,15 +87003,14 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.module.modified") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.module.modified",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -88731,17 +87107,14 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("ses.remote_process.module.rep_discovered_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.remote_process.module.rep_discovered_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.module.rep_discovered_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -88988,17 +87361,14 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("ses.remote_process.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.remote_process.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.module.signature_created_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -90355,15 +88725,14 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.remote_process.start_time") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.remote_process.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.remote_process.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.remote_process.start_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.remote_process.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -90550,11 +88919,6 @@ fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.remote_process.user.password_expires") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -90713,15 +89077,14 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.startup_app.file.accessed") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.startup_app.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.startup_app.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.startup_app.file.accessed",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.startup_app.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -90826,6 +89189,11 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_47(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.startup_app.file.attributes") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -91034,15 +89402,14 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.startup_app.file.created") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.startup_app.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.startup_app.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.startup_app.file.created",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.startup_app.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -91170,15 +89537,14 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.startup_app.file.modified") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.startup_app.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.startup_app.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.startup_app.file.modified",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.startup_app.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -91296,17 +89662,14 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.startup_app.file.rep_discovered_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.startup_app.file.rep_discovered_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.startup_app.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.startup_app.file.rep_discovered_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.startup_app.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -91564,17 +89927,14 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Some(date_str) =
                 event.get_as_string("ses.startup_app.file.signature_created_date")
             {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.startup_app.file.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.startup_app.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.startup_app.file.signature_created_date",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.startup_app.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -93002,14 +91362,14 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_actor"
         {
             let mut ran_to_end = false;
-            let outcome = steps_35(event, &mut ran_to_end)?;
+            let outcome = steps_34(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_36(event, &mut ran_to_end)?;
+            let outcome = steps_35(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -93170,7 +91530,7 @@ fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_48(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["8007"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -94566,17 +92926,14 @@ fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.client_certificate.end_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.client_certificate.end_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.client_certificate.end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.client_certificate.end_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.client_certificate.end_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -94673,17 +93030,14 @@ fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.client_certificate.start_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.client_certificate.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.client_certificate.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.client_certificate.start_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.client_certificate.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -94880,17 +93234,14 @@ fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.server_certificate.end_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.server_certificate.end_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.server_certificate.end_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.server_certificate.end_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.server_certificate.end_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -94987,17 +93338,14 @@ fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ses.connection.tls.server_certificate.start_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => {
-                            event.set("ses.connection.tls.server_certificate.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.connection.tls.server_certificate.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.connection.tls.server_certificate.start_time",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.connection.tls.server_certificate.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -95435,7 +93783,7 @@ fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_50(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_49(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && [
@@ -96032,14 +94380,14 @@ fn steps_50(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_cybox"
         {
             let mut ran_to_end = false;
-            let outcome = steps_37(event, &mut ran_to_end)?;
+            let outcome = steps_36(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_38(event, &mut ran_to_end)?;
+            let outcome = steps_37(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -96865,14 +95213,14 @@ fn steps_50(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_file"
         {
             let mut ran_to_end = false;
-            let outcome = steps_39(event, &mut ran_to_end)?;
+            let outcome = steps_38(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_40(event, &mut ran_to_end)?;
+            let outcome = steps_39(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -97041,7 +95389,7 @@ fn steps_50(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_50(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["8002"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -97057,15 +95405,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.accessed") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.accessed", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.accessed".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.accessed", parsed)?;
                 }
                 Ok(())
             })() {
@@ -97363,15 +95710,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.created") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.created".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.created", parsed)?;
                 }
                 Ok(())
             })() {
@@ -97513,15 +95859,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.modified") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.modified", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.modified".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.modified", parsed)?;
                 }
                 Ok(())
             })() {
@@ -97613,15 +95958,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.rep_discovered_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.rep_discovered_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.rep_discovered_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.rep_discovered_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -97866,15 +96210,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.module.signature_created_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.module.signature_created_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.module.signature_created_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.module.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.module.signature_created_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -98627,14 +96970,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_parent"
         {
             let mut ran_to_end = false;
-            let outcome = steps_41(event, &mut ran_to_end)?;
+            let outcome = steps_40(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_42(event, &mut ran_to_end)?;
+            let outcome = steps_41(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -98660,15 +97003,14 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.policy.effective_date") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.policy.effective_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.policy.effective_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.policy.effective_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.policy.effective_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -99097,25 +97439,20 @@ fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_process"
         {
             let mut ran_to_end = false;
-            let outcome = steps_43(event, &mut ran_to_end)?;
+            let outcome = steps_42(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_44(event, &mut ran_to_end)?;
+            let outcome = steps_43(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         // End nested pipeline: "pipeline_object_process"
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["8005", "8006"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -99184,15 +97521,14 @@ fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_key.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_key.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_key.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_key.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_key.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -99294,15 +97630,14 @@ fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_key_result.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_key_result.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_key_result.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_key_result.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_key_result.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -99468,15 +97803,14 @@ fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_value.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_value.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_value.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_value.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_value.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -99685,15 +98019,14 @@ fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ses.reg_value_result.last_write") {
-                    match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("ses.reg_value_result.last_write", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ses.reg_value_result.last_write".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ses.reg_value_result.last_write",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ses.reg_value_result.last_write", parsed)?;
                 }
                 Ok(())
             })() {
@@ -99796,6 +98129,11 @@ fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
         // End nested pipeline: "pipeline_object_registry"
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_51(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && [
@@ -101715,11 +100053,6 @@ fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_53(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         !event.has_value("tags")
             || !(event.get("tags").is_some_and(|v| match v {
@@ -101912,7 +100245,7 @@ fn steps_53(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_52(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.emails").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.emails", |event| {
@@ -102183,93 +100516,37 @@ fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.accessed",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.accessed", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.accessed") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.accessed", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.accessed".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_accessed",
-                        )?;
-                        event.remove("_ingest._value.accessed");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_accessed",
                 )?;
+                event.remove("_ingest._value.accessed");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -102594,93 +100871,37 @@ fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.created") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.created",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.created", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.created") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.created", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.created".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_created",
-                        )?;
-                        event.remove("_ingest._value.created");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_created",
                 )?;
+                event.remove("_ingest._value.created");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -102779,93 +101000,37 @@ fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.modified",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.modified", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) = event.get_as_string("_ingest._value.modified") {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => event.set("_ingest._value.modified", parsed)?,
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.modified".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_modified",
-                        )?;
-                        event.remove("_ingest._value.modified");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_modified",
                 )?;
+                event.remove("_ingest._value.modified");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -102964,97 +101129,37 @@ fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.rep_discovered_date") {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.rep_discovered_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.rep_discovered_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.rep_discovered_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.rep_discovered_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.rep_discovered_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_rep_discovered_date",
-                        )?;
-                        event.remove("_ingest._value.rep_discovered_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_rep_discovered_date",
                 )?;
+                event.remove("_ingest._value.rep_discovered_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -103284,97 +101389,38 @@ fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event.get("ses.cybox.files").cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
+        foreach_array(event, "ses.cybox.files", |event| {
+            // on_failure: 1 handler(s)
+            if let Err(err) = (|| -> Result<()> {
+                if let Some(date_str) = event.get_as_string("_ingest._value.signature_created_date")
+                {
+                    let parsed = parse_date_or_error(
+                        "_ingest._value.signature_created_date",
+                        &date_str,
+                        &["UNIX_MS", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("_ingest._value.signature_created_date", parsed)?;
                 }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
-                    }
-                    event.set("_ingest._value", item)?;
-                    // on_failure: 1 handler(s)
-                    if let Err(err) = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.signature_created_date")
-                        {
-                            match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.signature_created_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.signature_created_date".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })() {
-                        event.set("_ingest.on_failure_message", err.to_string())?;
-                        event.set("_ingest.on_failure_processor_type", "date")?;
-                        event.set(
-                            "_ingest.on_failure_processor_tag",
-                            "date_cybox_files_signature_created_date",
-                        )?;
-                        event.remove("_ingest._value.signature_created_date");
-                        event.remove("_ingest.on_failure_message");
-                        event.remove("_ingest.on_failure_processor_type");
-                        event.remove("_ingest.on_failure_processor_tag");
-                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                            event.remove("_ingest");
-                        }
-                    }
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
+                Ok(())
+            })() {
+                event.set("_ingest.on_failure_message", err.to_string())?;
+                event.set("_ingest.on_failure_processor_type", "date")?;
                 event.set(
-                    "ses.cybox.files",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
+                    "_ingest.on_failure_processor_tag",
+                    "date_cybox_files_signature_created_date",
                 )?;
+                event.remove("_ingest._value.signature_created_date");
+                event.remove("_ingest.on_failure_message");
+                event.remove("_ingest.on_failure_processor_type");
+                event.remove("_ingest.on_failure_processor_tag");
+                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                    event.remove("_ingest");
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
@@ -104303,11 +102349,6 @@ fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_55(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.ipv6s").is_some_and(|v| v.is_array()) };
     if _cond {
         {
@@ -104721,6 +102762,11 @@ fn steps_55(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             Ok(())
         })?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_53(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get("ses.cybox.files").is_some_and(|v| v.is_array()) };
     if _cond {
         foreach_array(event, "ses.cybox.files", |event| {
@@ -104889,7 +102935,7 @@ fn steps_55(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_54(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ses.process.cmd_line") };
     if _cond {
         event.append_unique(
@@ -104909,15 +102955,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -105283,15 +103328,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.created", parsed)?;
             }
             Ok(())
         })() {
@@ -105419,15 +103463,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -105555,15 +103598,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -105819,15 +103861,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.file.signature_created_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.file.signature_created_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.file.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.file.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.file.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -106601,15 +104642,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.accessed") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.accessed", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.accessed".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.accessed",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.accessed", parsed)?;
             }
             Ok(())
         })() {
@@ -106911,15 +104951,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.created") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.created", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.created".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.created",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.created", parsed)?;
             }
             Ok(())
         })() {
@@ -107064,15 +105103,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.modified") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.modified", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.modified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.modified",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.modified", parsed)?;
             }
             Ok(())
         })() {
@@ -107167,15 +105205,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.rep_discovered_date") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.module.rep_discovered_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.rep_discovered_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.rep_discovered_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.rep_discovered_date", parsed)?;
             }
             Ok(())
         })() {
@@ -107421,17 +105458,14 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.module.signature_created_date")
             {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("ses.process.module.signature_created_date", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.module.signature_created_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.module.signature_created_date",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.module.signature_created_date", parsed)?;
             }
             Ok(())
         })() {
@@ -107568,11 +105602,6 @@ fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_57(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("ses.process.module.signature_value_ids")
@@ -107680,6 +105709,11 @@ fn steps_57(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             }
         }
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_55(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.process.module.size_compressed") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -108783,15 +106817,14 @@ fn steps_57(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.process.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.process.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.process.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.process.start_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.process.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -109343,7 +107376,7 @@ fn steps_57(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_58(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_56(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ses.category_name", json!("Diagnostic"))?;
     let _cond = {
         event.has_value("ses.type_id")
@@ -109933,14 +107966,14 @@ fn steps_58(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_cybox"
         {
             let mut ran_to_end = false;
-            let outcome = steps_54(event, &mut ran_to_end)?;
+            let outcome = steps_52(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_55(event, &mut ran_to_end)?;
+            let outcome = steps_53(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -110762,14 +108795,14 @@ fn steps_58(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_object_process"
         {
             let mut ran_to_end = false;
-            let outcome = steps_56(event, &mut ran_to_end)?;
+            let outcome = steps_54(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_57(event, &mut ran_to_end)?;
+            let outcome = steps_55(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -110780,7 +108813,7 @@ fn steps_58(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_59(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_57(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ses.type_id")
             && ["1000"].contains(&event.get_str("ses.type_id").unwrap_or(""))
@@ -112616,7 +110649,7 @@ fn steps_59(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_58(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ecs.version", json!("8.11.0"))?;
 
     let _cond = { !event.has_value("event.original") };
@@ -113192,15 +111225,14 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.device_end_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.device_end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.device_end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.device_end_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.device_end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -114264,15 +112296,14 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.device_time") {
-                match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("ses.device_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.device_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.device_time",
+                    &date_str,
+                    &["UNIX_MS", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.device_time", parsed)?;
             }
             Ok(())
         })() {
@@ -114395,15 +112426,14 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.end_time") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.end_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -114778,15 +112808,14 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.log_time") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.log_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.log_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.log_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.log_time", parsed)?;
             }
             Ok(())
         })() {
@@ -114891,15 +112920,14 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.logging_device_post_time") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.logging_device_post_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.logging_device_post_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.logging_device_post_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.logging_device_post_time", parsed)?;
             }
             Ok(())
         })() {
@@ -115197,15 +113225,14 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.ref_log_time") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.ref_log_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.ref_log_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.ref_log_time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.ref_log_time", parsed)?;
             }
             Ok(())
         })() {
@@ -115240,11 +113267,6 @@ fn steps_60(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.remediated") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -115296,6 +113318,11 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_59(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("ses.remediation_uid") != Some("") };
     if _cond {
         // on_failure: 2 handler(s)
@@ -115899,15 +113926,14 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ses.time") {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ses.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ses.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ses.time",
+                    &date_str,
+                    &["ISO8601", "UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ses.time", parsed)?;
             }
             Ok(())
         })() {
@@ -116165,13 +114191,6 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 return Ok(outcome);
             }
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_16(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
         // End nested pipeline: "pipeline_category_security"
     }
 
@@ -116181,14 +114200,14 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_category_license"
         {
             let mut ran_to_end = false;
-            let outcome = steps_19(event, &mut ran_to_end)?;
+            let outcome = steps_18(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_20(event, &mut ran_to_end)?;
+            let outcome = steps_19(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -116202,14 +114221,14 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_category_application"
         {
             let mut ran_to_end = false;
-            let outcome = steps_27(event, &mut ran_to_end)?;
+            let outcome = steps_26(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_28(event, &mut ran_to_end)?;
+            let outcome = steps_27(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -116223,14 +114242,14 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_category_audit"
         {
             let mut ran_to_end = false;
-            let outcome = steps_33(event, &mut ran_to_end)?;
+            let outcome = steps_32(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_34(event, &mut ran_to_end)?;
+            let outcome = steps_33(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -116242,6 +114261,13 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         { event.has_value("ses.category_id") && event.get_str("ses.category_id") == Some("5") };
     if _cond {
         // Begin nested pipeline: "pipeline_category_system"
+        {
+            let mut ran_to_end = false;
+            let outcome = steps_44(event, &mut ran_to_end)?;
+            if !ran_to_end {
+                return Ok(outcome);
+            }
+        }
         {
             let mut ran_to_end = false;
             let outcome = steps_45(event, &mut ran_to_end)?;
@@ -116291,20 +114317,6 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 return Ok(outcome);
             }
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_52(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_53(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
         // End nested pipeline: "pipeline_category_system"
     }
 
@@ -116314,14 +114326,14 @@ fn steps_61(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_category_diagnostic"
         {
             let mut ran_to_end = false;
-            let outcome = steps_58(event, &mut ran_to_end)?;
+            let outcome = steps_56(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
         }
         {
             let mut ran_to_end = false;
-            let outcome = steps_59(event, &mut ran_to_end)?;
+            let outcome = steps_57(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }

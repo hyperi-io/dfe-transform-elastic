@@ -64,15 +64,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.status_update_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.status_update_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.status_update_time",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -93,15 +92,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.status_update_time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSSXXX"], None, None) {
-                        Some(parsed) => event.set("json.status_update_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.status_update_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.status_update_time",
+                        &date_str,
+                        &["yyyy-MM-dd'T'HH:mm:ss.SSSXXX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("json.status_update_time", parsed)?;
                 }
                 Ok(())
             })();
@@ -109,15 +107,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_check") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.last_check", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_check".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_check",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_check", parsed)?;
                 }
                 Ok(())
             })();
@@ -125,15 +122,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.next_check") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.next_check", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.next_check".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.next_check",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.next_check", parsed)?;
                 }
                 Ok(())
             })();
@@ -141,15 +137,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_time_up") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.last_time_up", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_time_up".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_time_up",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_time_up", parsed)?;
                 }
                 Ok(())
             })();
@@ -157,15 +152,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_state_change") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.last_state_change", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_state_change".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_state_change",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_state_change", parsed)?;
                 }
                 Ok(())
             })();
@@ -173,17 +167,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_hard_state_change") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => {
-                            event.set("nagios_xi.host.last_hard_state_change", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_hard_state_change".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_hard_state_change",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_hard_state_change", parsed)?;
                 }
                 Ok(())
             })();
@@ -191,15 +182,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_time_up") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.last_time_up", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_time_up".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_time_up",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_time_up", parsed)?;
                 }
                 Ok(())
             })();
@@ -207,15 +197,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_time_down") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.last_time_down", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_time_down".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_time_down",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_time_down", parsed)?;
                 }
                 Ok(())
             })();
@@ -223,17 +212,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_time_unreachable") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => {
-                            event.set("nagios_xi.host.last_time_unreachable", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_time_unreachable".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_time_unreachable",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_time_unreachable", parsed)?;
                 }
                 Ok(())
             })();
@@ -241,15 +227,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.last_notification") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.last_notification", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_notification".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_notification",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.last_notification", parsed)?;
                 }
                 Ok(())
             })();
@@ -257,15 +242,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.next_notification") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.next_notification", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.next_notification".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.next_notification",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.next_notification", parsed)?;
                 }
                 Ok(())
             })();
@@ -273,15 +257,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("json.next_notification") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("nagios_xi.host.next_notification", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.next_notification".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.next_notification",
+                        &date_str,
+                        &["yyyy-MM-dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("nagios_xi.host.next_notification", parsed)?;
                 }
                 Ok(())
             })();

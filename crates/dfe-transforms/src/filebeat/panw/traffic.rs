@@ -970,22 +970,14 @@ impl Transform for Traffic {
                     if let Some(date_str) =
                         event.get_as_string("panw.panos.parent_session.start_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.parent_session.start_time",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("panw.panos.parent_session.start_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.parent_session.start_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.parent_session.start_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1019,22 +1011,14 @@ impl Transform for Traffic {
                     if let Some(date_str) =
                         event.get_as_string("panw.panos.parent_session.start_time")
                     {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "panw.panos.parent_session.start_time",
                             &date_str,
                             &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("panw.panos.parent_session.start_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "panw.panos.parent_session.start_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("panw.panos.parent_session.start_time", parsed)?;
                     }
                     Ok(())
                 })() {

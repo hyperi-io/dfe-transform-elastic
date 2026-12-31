@@ -18,6 +18,20 @@ impl Transform for Default {
         let outcome = (|event: &mut dfe_runtime::Event| -> Result<TransformResult> {
             {
                 let mut ran_to_end = false;
+                let outcome = steps_9(event, &mut ran_to_end)?;
+                if !ran_to_end {
+                    return Ok(outcome);
+                }
+            }
+            {
+                let mut ran_to_end = false;
+                let outcome = steps_10(event, &mut ran_to_end)?;
+                if !ran_to_end {
+                    return Ok(outcome);
+                }
+            }
+            {
+                let mut ran_to_end = false;
                 let outcome = steps_11(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
@@ -47,27 +61,6 @@ impl Transform for Default {
             {
                 let mut ran_to_end = false;
                 let outcome = steps_15(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_16(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_17(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_18(event, &mut ran_to_end)?;
                 if !ran_to_end {
                     return Ok(outcome);
                 }
@@ -234,7 +227,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.file.accessed_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -243,17 +237,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.file.accessed_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -305,15 +290,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.file.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.process.file.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -365,7 +349,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.file.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -374,15 +359,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.actor.process.file.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -434,15 +412,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.file.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.process.file.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -584,7 +561,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.file.modified_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -593,17 +571,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.file.modified_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -655,15 +624,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.file.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.process.file.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -835,7 +803,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("ocsf.actor.process.file.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -844,20 +813,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "ocsf.actor.process.file.signature.certificate.expiration_time_dt"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -912,19 +872,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.file.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.signature.certificate.expiration_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1004,7 +962,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.terminated_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.terminated_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -1013,15 +972,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.actor.process.terminated_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.terminated_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.terminated_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -1073,15 +1025,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.terminated_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.process.terminated_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.terminated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.terminated_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.terminated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -1232,7 +1183,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -1241,15 +1193,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.actor.process.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -1301,15 +1246,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.process.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2002,7 +1946,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.file.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -2011,19 +1956,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.signature.certificate.created_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2071,19 +2008,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.file.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.signature.certificate.created_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2130,7 +2065,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -2139,17 +2075,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.file.signature.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.file.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -2196,17 +2123,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.file.signature.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.file.signature.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.file.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -2515,7 +2439,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.accessed_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -2524,18 +2449,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.accessed_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.accessed_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2582,18 +2500,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.accessed_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.accessed_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.accessed_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2640,7 +2557,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -2649,18 +2567,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2707,18 +2618,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2791,7 +2701,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.modified_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -2800,18 +2711,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.modified_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.modified_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2858,18 +2762,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.modified_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.modified_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.modified_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2987,15 +2890,18 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time_dt",
             ) {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS", "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X"], None, None) {
-                Some(parsed) => event.set("ocsf.actor.process.parent_process.file.signature.certificate.expiration_time_dt", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time_dt",
+                    &date_str,
+                    &[
+                        "ISO8601",
+                        "UNIX_MS",
+                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.parent_process.file.signature.certificate.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -3034,11 +2940,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value(
             "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time",
@@ -3052,15 +2953,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                Some(parsed) => event.set("ocsf.actor.process.parent_process.file.signature.certificate.expiration_time", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3116,7 +3019,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.terminated_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.terminated_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -3125,18 +3029,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.terminated_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.terminated_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.terminated_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -3190,17 +3087,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.terminated_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.parent_process.terminated_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.terminated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.terminated_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.parent_process.terminated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -3353,7 +3247,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -3362,17 +3257,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.parent_process.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.parent_process.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -3416,6 +3302,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("process.parent.start", v)?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.actor.process.parent_process.created_time")
             && event.get_str("ocsf.actor.process.parent_process.created_time") != Some("")
@@ -3426,17 +3317,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.parent_process.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.parent_process.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4048,15 +3936,21 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.actor.process.parent_process.file.signature.certificate.created_time_dt",
             ) {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS", "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X"], None, None) {
-                Some(parsed) => event.set("ocsf.actor.process.parent_process.file.signature.certificate.created_time_dt", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "ocsf.actor.process.parent_process.file.signature.certificate.created_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.created_time_dt",
+                    &date_str,
+                    &[
+                        "ISO8601",
+                        "UNIX_MS",
+                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4107,18 +4001,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.actor.process.parent_process.file.signature.certificate.created_time",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "ocsf.actor.process.parent_process.file.signature.certificate.created_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4168,7 +4061,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("ocsf.actor.process.parent_process.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -4177,20 +4071,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.signature.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "ocsf.actor.process.parent_process.file.signature.created_time_dt"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.signature.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4238,19 +4123,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.file.signature.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.file.signature.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.file.signature.created_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.file.signature.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4526,7 +4409,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.session.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -4535,19 +4419,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.session.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.session.created_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.session.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4594,18 +4470,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.session.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.session.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.session.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4653,7 +4528,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.session.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -4662,19 +4538,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.session.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.session.expiration_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.session.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -4722,19 +4590,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.parent_process.session.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.actor.process.parent_process.session.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.parent_process.session.expiration_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.parent_process.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.actor.process.parent_process.session.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -5055,7 +4921,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.session.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -5064,17 +4931,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.session.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.session.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.session.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -5119,15 +4977,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.process.session.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.process.session.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.session.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5174,7 +5031,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.session.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -5183,17 +5041,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.session.expiration_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.session.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.process.session.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -5240,17 +5089,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.actor.process.session.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.actor.process.session.expiration_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.process.session.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.process.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.process.session.expiration_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5409,7 +5255,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.session.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -5418,15 +5265,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.actor.session.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.session.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.session.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -5471,15 +5311,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.session.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.session.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.session.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -5524,7 +5363,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.session.expiration_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -5533,15 +5373,8 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.actor.session.expiration_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.session.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.actor.session.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -5586,15 +5419,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.actor.session.expiration_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.actor.session.expiration_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.actor.session.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.actor.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.actor.session.expiration_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6036,7 +5868,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.accessed_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -6045,15 +5878,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.file.accessed_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -6105,15 +5931,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.file.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6165,7 +5990,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -6174,15 +6000,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.file.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -6234,15 +6053,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.file.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6383,7 +6201,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.modified_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -6392,15 +6211,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.file.modified_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -6452,15 +6264,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.file.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6632,7 +6443,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.file.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -6641,19 +6453,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.signature.certificate.expiration_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -6707,18 +6511,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.file.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.signature.certificate.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.process.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -6798,7 +6601,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.terminated_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.terminated_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -6807,15 +6611,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.terminated_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.terminated_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.terminated_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -6867,15 +6664,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.terminated_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.terminated_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.terminated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.terminated_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.terminated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7026,7 +6822,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -7035,15 +6832,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -7095,15 +6885,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7669,7 +7458,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.file.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -7678,18 +7468,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.signature.certificate.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -7736,18 +7519,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.file.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.signature.certificate.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.process.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -7794,7 +7576,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -7803,17 +7586,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.file.signature.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.file.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -7859,17 +7633,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.file.signature.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.file.signature.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.file.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8208,7 +7979,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.accessed_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -8217,17 +7989,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.file.accessed_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.parent_process.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -8274,17 +8037,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.accessed_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.file.accessed_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.parent_process.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8331,7 +8091,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -8340,17 +8101,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.file.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.parent_process.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -8397,17 +8149,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.file.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.parent_process.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8476,7 +8225,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.modified_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -8485,17 +8235,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.file.modified_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.parent_process.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -8542,17 +8283,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.modified_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.file.modified_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.parent_process.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8669,7 +8407,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.process.parent_process.file.signature.certificate.expiration_time_dt",
             ) {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -8678,18 +8417,11 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "ocsf.process.parent_process.file.signature.certificate.expiration_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -8740,18 +8472,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.process.parent_process.file.signature.certificate.expiration_time",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "ocsf.process.parent_process.file.signature.certificate.expiration_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -8795,11 +8526,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("process.parent.command_line", v)?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.process.parent_process.terminated_time_dt")
             && event.get_str("ocsf.process.parent_process.terminated_time_dt") != Some("")
@@ -8810,7 +8536,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.terminated_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.terminated_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -8819,17 +8546,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.terminated_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.terminated_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.parent_process.terminated_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -8883,17 +8601,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.terminated_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.terminated_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.terminated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.terminated_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.parent_process.terminated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -9046,7 +8761,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -9055,17 +8771,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.parent_process.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -9118,17 +8825,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.parent_process.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.parent_process.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -9172,6 +8876,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("process.parent.start", v)?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("ocsf.process.parent_process.tid") {
@@ -9717,7 +9426,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.process.parent_process.file.signature.certificate.created_time_dt",
             ) {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -9726,18 +9436,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "ocsf.process.parent_process.file.signature.certificate.created_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9785,18 +9488,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.process.parent_process.file.signature.certificate.created_time",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "ocsf.process.parent_process.file.signature.certificate.created_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9844,7 +9546,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -9853,19 +9556,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.file.signature.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.signature.created_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.file.signature.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -9912,18 +9607,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.file.signature.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.file.signature.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.file.signature.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -10183,7 +9877,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.session.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -10192,18 +9887,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.session.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.session.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.session.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -10250,17 +9938,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.session.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.process.parent_process.session.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.parent_process.session.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -10307,7 +9992,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.session.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -10316,18 +10002,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.session.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.session.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.session.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -10374,18 +10053,17 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.process.parent_process.session.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.process.parent_process.session.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.parent_process.session.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.parent_process.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.process.parent_process.session.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -10701,7 +10379,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.session.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -10710,15 +10389,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.session.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.session.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.session.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -10763,15 +10435,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.session.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.session.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.session.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -10816,7 +10487,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.session.expiration_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.process.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -10825,15 +10497,8 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.process.session.expiration_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.session.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.process.session.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -10878,15 +10543,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.process.session.expiration_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.process.session.expiration_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.process.session.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.process.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.process.session.expiration_time", parsed)?;
             }
             Ok(())
         })() {
@@ -11229,7 +10893,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.accessed_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -11238,15 +10903,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.file_result.accessed_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.file_result.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -11291,15 +10949,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.file_result.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.file_result.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -11344,7 +11001,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -11353,15 +11011,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.file_result.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.file_result.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -11406,15 +11057,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.file_result.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.file_result.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -11459,7 +11109,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.modified_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -11468,15 +11119,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.file_result.modified_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.file_result.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -11521,15 +11165,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.file_result.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.file_result.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -11623,7 +11266,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.file_result.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -11632,19 +11276,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.file_result.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.signature.certificate.expiration_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.file_result.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -11691,18 +11327,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.file_result.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.file_result.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.signature.certificate.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.file_result.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -11884,7 +11519,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.file_result.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -11893,18 +11529,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.file_result.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.signature.certificate.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.file_result.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -11951,18 +11580,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.file_result.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.file_result.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.signature.certificate.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.file_result.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -12009,7 +11637,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.file_result.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -12018,17 +11647,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.file_result.signature.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.file_result.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -12073,15 +11693,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.file_result.signature.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.file_result.signature.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.file_result.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.file_result.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.file_result.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -12258,7 +11877,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.accessed_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -12267,15 +11887,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.driver.file.accessed_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.driver.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -12327,15 +11940,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.driver.file.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.driver.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -12387,7 +11999,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -12396,15 +12009,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.driver.file.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.driver.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -12456,15 +12062,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.driver.file.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.driver.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -12602,7 +12207,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.modified_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -12611,15 +12217,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.driver.file.modified_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.driver.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -12671,15 +12270,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.driver.file.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.driver.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -12851,7 +12449,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.driver.file.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -12860,19 +12459,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.driver.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.signature.certificate.expiration_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.driver.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -12926,18 +12517,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.driver.file.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.driver.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.signature.certificate.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.driver.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13239,7 +12829,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.driver.file.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13248,18 +12839,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.driver.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.signature.certificate.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.driver.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13306,18 +12890,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.driver.file.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.driver.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.signature.certificate.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.driver.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -13364,7 +12947,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.driver.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13373,17 +12957,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.driver.file.signature.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.driver.file.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -13428,15 +13003,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.driver.file.signature.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.driver.file.signature.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.driver.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.driver.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.driver.file.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -13767,7 +13341,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.accessed_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13776,15 +13351,8 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.module.file.accessed_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.module.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -13836,15 +13404,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.module.file.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.module.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -13888,11 +13455,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("file.accessed", v)?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.module.file.created_time_dt")
             && event.get_str("ocsf.module.file.created_time_dt") != Some("")
@@ -13901,7 +13463,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -13910,15 +13473,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.module.file.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.module.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -13970,15 +13526,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.module.file.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.module.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -14122,7 +13677,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.modified_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -14131,15 +13687,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.module.file.modified_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.module.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -14191,15 +13740,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.module.file.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.module.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -14360,6 +13908,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     {
         event.set("file.x509.issuer.distinguished_name", v)?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.module.file.signature.certificate.expiration_time_dt")
             && event.get_str("ocsf.module.file.signature.certificate.expiration_time_dt")
@@ -14371,7 +13924,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.module.file.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -14380,19 +13934,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.module.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.signature.certificate.expiration_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.module.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14446,18 +13992,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.module.file.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.module.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.signature.certificate.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.module.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14759,7 +14304,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.module.file.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -14768,18 +14314,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.module.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.signature.certificate.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.module.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14826,18 +14365,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.module.file.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.module.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.signature.certificate.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.module.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -14884,7 +14422,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.module.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -14893,17 +14432,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.module.file.signature.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.module.file.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -14948,15 +14478,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.module.file.signature.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.module.file.signature.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.module.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.module.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.module.file.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -15287,7 +14816,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.accessed_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -15296,15 +14826,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.job.file.accessed_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.job.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -15356,15 +14879,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.job.file.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.job.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -15416,7 +14938,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -15425,15 +14948,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.job.file.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.job.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -15485,15 +15001,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.job.file.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.job.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -15634,7 +15149,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.modified_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -15643,15 +15159,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.job.file.modified_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.job.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -15703,15 +15212,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.job.file.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.job.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -15882,7 +15390,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.job.file.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -15891,18 +15400,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.job.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.signature.certificate.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.job.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -15956,18 +15458,17 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.job.file.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.job.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.signature.certificate.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.job.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -16269,7 +15770,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.job.file.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -16278,18 +15780,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.job.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.signature.certificate.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.job.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -16336,17 +15831,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.job.file.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.job.file.signature.certificate.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.signature.certificate.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.job.file.signature.certificate.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -16391,7 +15883,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.signature.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -16400,15 +15893,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.job.file.signature.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.job.file.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -16453,15 +15939,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.job.file.signature.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.job.file.signature.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.job.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.job.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.job.file.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -16740,11 +16225,6 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ocsf.job.file.modifier.uid") };
     if _cond {
         event.append_unique(
@@ -16793,7 +16273,7 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
     Ok(TransformResult::Continue)
 }
 
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if let Some(v) = event
         .get("ocsf.user_result.domain")
         .filter(|v| !painless_is_empty_value(v))
@@ -16966,7 +16446,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.certificate.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -16975,15 +16456,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.certificate.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.certificate.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.certificate.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -17028,15 +16502,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.certificate.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.certificate.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.certificate.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.certificate.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -17081,7 +16554,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.certificate.expiration_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -17090,15 +16564,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.certificate.expiration_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.certificate.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.certificate.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -17143,15 +16610,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.certificate.expiration_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.certificate.expiration_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.certificate.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.certificate.expiration_time", parsed)?;
             }
             Ok(())
         })() {
@@ -17277,7 +16743,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.file.accessed_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -17286,17 +16753,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.file.accessed_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.file.accessed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -17341,15 +16799,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.file.accessed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.logon_process.file.accessed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.file.accessed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -17394,7 +16851,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.file.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -17403,15 +16861,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.logon_process.file.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.file.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -17456,15 +16907,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.file.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.logon_process.file.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.file.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -17532,7 +16982,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.file.modified_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -17541,17 +16992,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.file.modified_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.file.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -17596,15 +17038,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.file.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.logon_process.file.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.file.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -17720,7 +17161,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("ocsf.logon_process.file.signature.certificate.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.signature.certificate.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -17729,20 +17171,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.file.signature.certificate.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "ocsf.logon_process.file.signature.certificate.expiration_time_dt"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.file.signature.certificate.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -17790,19 +17223,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.file.signature.certificate.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.file.signature.certificate.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.signature.certificate.expiration_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -17847,7 +17278,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.terminated_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.terminated_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -17856,15 +17288,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.logon_process.terminated_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.terminated_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.terminated_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -17909,15 +17334,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.terminated_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.logon_process.terminated_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.terminated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.terminated_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.terminated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -18018,7 +17442,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -18027,15 +17452,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.logon_process.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -18080,15 +17498,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.logon_process.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -18543,7 +17960,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.file.signature.certificate.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.signature.certificate.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -18552,19 +17970,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.file.signature.certificate.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.signature.certificate.created_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -18612,19 +18022,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.file.signature.certificate.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.signature.certificate.created_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -18671,7 +18079,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -18680,17 +18089,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.file.signature.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.signature.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.file.signature.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -18737,17 +18137,14 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.file.signature.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.file.signature.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.file.signature.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.file.signature.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -19056,7 +18453,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.accessed_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.accessed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -19065,18 +18463,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.accessed_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.accessed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.accessed_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19123,18 +18514,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.accessed_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.accessed_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.accessed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.accessed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.accessed_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19181,7 +18571,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -19190,18 +18581,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19248,18 +18632,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19332,7 +18715,8 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.modified_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -19341,18 +18725,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.modified_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.modified_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19399,18 +18776,17 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.modified_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.modified_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.modified_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19528,15 +18904,18 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time_dt",
             ) {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS", "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X"], None, None) {
-                Some(parsed) => event.set("ocsf.logon_process.parent_process.file.signature.certificate.expiration_time_dt", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time_dt",
+                    &date_str,
+                    &[
+                        "ISO8601",
+                        "UNIX_MS",
+                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.parent_process.file.signature.certificate.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -19575,11 +18954,6 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             }
         }
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value(
             "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time",
@@ -19593,15 +18967,17 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                Some(parsed) => event.set("ocsf.logon_process.parent_process.file.signature.certificate.expiration_time", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19650,7 +19026,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.terminated_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.terminated_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -19659,18 +19036,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.terminated_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.terminated_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.terminated_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -19717,17 +19087,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.terminated_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.parent_process.terminated_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.terminated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.terminated_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.parent_process.terminated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -19830,7 +19197,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -19839,17 +19207,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.parent_process.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.parent_process.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -19896,17 +19255,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.parent_process.created_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.parent_process.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -20054,6 +19410,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("ocsf.logon_process.parent_process.container.hash.algorithm_id") {
         if let Some(val) =
             event.get("ocsf.logon_process.parent_process.container.hash.algorithm_id")
@@ -20395,15 +19756,21 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.logon_process.parent_process.file.signature.certificate.created_time_dt",
             ) {
-                match parse_date_out(&date_str, &["ISO8601", "UNIX_MS", "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X"], None, None) {
-                Some(parsed) => event.set("ocsf.logon_process.parent_process.file.signature.certificate.created_time_dt", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "ocsf.logon_process.parent_process.file.signature.certificate.created_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.created_time_dt",
+                    &date_str,
+                    &[
+                        "ISO8601",
+                        "UNIX_MS",
+                        "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                    ],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -20454,18 +19821,17 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "ocsf.logon_process.parent_process.file.signature.certificate.created_time",
             ) {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.signature.certificate.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                path: "ocsf.logon_process.parent_process.file.signature.certificate.created_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.signature.certificate.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -20515,7 +19881,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("ocsf.logon_process.parent_process.file.signature.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.signature.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -20524,20 +19891,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.signature.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "ocsf.logon_process.parent_process.file.signature.created_time_dt"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.signature.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -20585,19 +19943,17 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.file.signature.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.file.signature.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.file.signature.created_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.file.signature.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.file.signature.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -20873,7 +20229,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.session.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -20882,19 +20239,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.session.created_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.session.created_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.session.created_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -20941,18 +20290,17 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.session.created_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.session.created_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.session.created_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -21000,7 +20348,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.session.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -21009,19 +20358,11 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.session.expiration_time_dt",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.session.expiration_time_dt"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.session.expiration_time_dt",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -21069,19 +20410,17 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.parent_process.session.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set(
-                        "ocsf.logon_process.parent_process.session.expiration_time",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.parent_process.session.expiration_time"
-                                .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.parent_process.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "ocsf.logon_process.parent_process.session.expiration_time",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -21402,7 +20741,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.session.created_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -21411,17 +20751,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.session.created_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.session.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.session.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -21466,15 +20797,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.logon_process.session.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.logon_process.session.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.session.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -21521,7 +20851,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.session.expiration_time_dt")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -21530,17 +20861,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.session.expiration_time_dt", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.session.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.logon_process.session.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -21587,17 +20909,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("ocsf.logon_process.session.expiration_time")
             {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => {
-                        event.set("ocsf.logon_process.session.expiration_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.logon_process.session.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.logon_process.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.logon_process.session.expiration_time", parsed)?;
             }
             Ok(())
         })() {
@@ -22082,7 +21401,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.session.created_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.session.created_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -22091,15 +21411,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.session.created_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.session.created_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.session.created_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -22144,15 +21457,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.session.created_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.session.created_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.session.created_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.session.created_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.session.created_time", parsed)?;
             }
             Ok(())
         })() {
@@ -22197,7 +21509,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.session.expiration_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.session.expiration_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -22206,15 +21519,8 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.session.expiration_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.session.expiration_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.session.expiration_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -22259,15 +21565,14 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.session.expiration_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.session.expiration_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.session.expiration_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.session.expiration_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.session.expiration_time", parsed)?;
             }
             Ok(())
         })() {
@@ -22465,11 +21770,6 @@ fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             ),
         )?;
     }
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("ocsf.resource.owner.name") };
     if _cond {
         event.append_unique(
@@ -22496,7 +21796,7 @@ fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_9(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     event.set("ecs.version", json!("8.11.0"))?;
 
     let _cond = { !event.has_value("event.original") };
@@ -23583,7 +22883,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.end_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.end_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -23592,15 +22893,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.end_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.end_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.end_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -23648,15 +22942,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.end_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.end_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("ocsf.end_time", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("ocsf.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -23704,7 +22992,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -23713,15 +23002,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -23764,15 +23046,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error("ocsf.time", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -23815,7 +23090,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -23824,15 +23100,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -23872,15 +23141,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error("ocsf.time", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("ocsf.time", parsed)?;
             }
             Ok(())
         })() {
@@ -23923,7 +23185,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.metadata.logged_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.metadata.logged_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -23932,15 +23195,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.metadata.logged_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.metadata.logged_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.metadata.logged_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -23986,15 +23242,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.metadata.logged_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.metadata.logged_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.metadata.logged_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.metadata.logged_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.metadata.logged_time", parsed)?;
             }
             Ok(())
         })() {
@@ -24040,7 +23295,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.metadata.modified_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.metadata.modified_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -24049,15 +23305,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.metadata.modified_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.metadata.modified_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.metadata.modified_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -24103,15 +23352,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.metadata.modified_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.metadata.modified_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.metadata.modified_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.metadata.modified_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.metadata.modified_time", parsed)?;
             }
             Ok(())
         })() {
@@ -24157,7 +23405,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.metadata.processed_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.metadata.processed_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -24166,15 +23415,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.metadata.processed_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.metadata.processed_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.metadata.processed_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -24220,15 +23462,14 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.metadata.processed_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.metadata.processed_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.metadata.processed_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "ocsf.metadata.processed_time",
+                    &date_str,
+                    &["UNIX_MS"],
+                    None,
+                    None,
+                )?;
+                event.set("ocsf.metadata.processed_time", parsed)?;
             }
             Ok(())
         })() {
@@ -24430,7 +23671,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.start_time_dt") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "ocsf.start_time_dt",
                     &date_str,
                     &[
                         "ISO8601",
@@ -24439,15 +23681,8 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("ocsf.start_time_dt", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.start_time_dt".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("ocsf.start_time_dt", parsed)?;
             }
             Ok(())
         })() {
@@ -24496,15 +23731,9 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("ocsf.start_time") {
-                match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                    Some(parsed) => event.set("ocsf.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "ocsf.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("ocsf.start_time", &date_str, &["UNIX_MS"], None, None)?;
+                event.set("ocsf.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -25028,7 +24257,7 @@ fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_10(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.class_uid")
             && [
@@ -25553,7 +24782,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.created_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -25562,15 +24792,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.device.created_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.device.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25615,15 +24838,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.device.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.device.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25668,7 +24890,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.first_seen_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.first_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -25677,15 +24900,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.device.first_seen_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.first_seen_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.device.first_seen_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -25730,15 +24946,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.first_seen_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.device.first_seen_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.first_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.first_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.device.first_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26553,7 +25768,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.last_seen_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.last_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -26562,15 +25778,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.device.last_seen_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.last_seen_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.device.last_seen_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26615,15 +25824,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.last_seen_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.device.last_seen_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.last_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.last_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.device.last_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26715,7 +25923,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.modified_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.modified_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -26724,15 +25933,8 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.device.modified_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.modified_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.device.modified_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -26777,15 +25979,14 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.device.modified_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.device.modified_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.device.modified_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.device.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.device.modified_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -27517,7 +26718,7 @@ fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_11(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.class_uid")
             && [
@@ -27533,180 +26734,28 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.malware").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // ignore_failure: true
-                            let _ = (|| -> Result<()> {
-                                {
-                                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                    // binds `_ingest._key` per entry, which is what a target of
-                                    // `<field>.{{{_ingest._key}}}` reads.
-                                    let subject = event.get("_ingest._value.cves").cloned();
-                                    let keyed = matches!(subject, Some(Value::Object(_)));
-                                    let entries: Vec<(Option<String>, Value)> = match subject {
-                                        Some(Value::Array(items)) => {
-                                            items.into_iter().map(|v| (None, v)).collect()
-                                        }
-                                        Some(Value::Object(fields)) => {
-                                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                        }
-                                        _ => Vec::new(),
-                                    };
-                                    if !entries.is_empty() {
-                                        // A NESTED loop borrows the same slots, so the enclosing
-                                        // entry is saved and put back afterwards.
-                                        let enclosing = event.get("_ingest._value").cloned();
-                                        let enclosing_key = event.get("_ingest._key").cloned();
-                                        let mut list = Vec::with_capacity(entries.len());
-                                        let mut fields = Map::new();
-                                        for (key, item) in entries {
-                                            if let Some(key) = key.as_deref() {
-                                                event.set(
-                                                    "_ingest._key",
-                                                    Value::String(key.to_string()),
-                                                )?;
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.created_time") {
+                                if let Some(val) = event.get("_ingest._value.created_time") {
+                                    let converted =
+                                        convert_value(val, "string").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.created_time".into(),
+                                                message,
                                             }
-                                            event.set("_ingest._value", item)?;
-                                            // on_failure: 1 handler(s)
-                                            if let Err(err) = (|| -> Result<()> {
-                                                if let Some(date_str) = event
-                                                    .get_as_string("_ingest._value.created_time_dt")
-                                                {
-                                                    match parse_date_out(
-                                                        &date_str,
-                                                        &["ISO8601"],
-                                                        None,
-                                                        None,
-                                                    ) {
-                                                        Some(parsed) => event.set(
-                                                            "_ingest._value.created_time_dt",
-                                                            parsed,
-                                                        )?,
-                                                        None => {
-                                                            return Err(TransformError::ParseError {
-                path: "_ingest._value.created_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                                        }
-                                                    }
-                                                }
-                                                Ok(())
-                                            })(
-                                            ) {
-                                                event.set(
-                                                    "_ingest.on_failure_message",
-                                                    err.to_string(),
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_type",
-                                                    "date",
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_tag",
-                                                    "date_malware_cves_created_time_dt",
-                                                )?;
-                                                event.remove("_ingest._value.created_time_dt");
-                                                event.remove("_ingest.on_failure_message");
-                                                event.remove("_ingest.on_failure_processor_type");
-                                                event.remove("_ingest.on_failure_processor_tag");
-                                                if event
-                                                    .get_object("_ingest")
-                                                    .is_some_and(|m| m.is_empty())
-                                                {
-                                                    event.remove("_ingest");
-                                                }
-                                            }
-                                            let left = event.remove("_ingest._value");
-                                            match key {
-                                                // An entry the body renamed AWAY is gone from the
-                                                // object, which is how a foreach lifts fields up.
-                                                Some(key) => {
-                                                    if let Some(value) = left {
-                                                        fields.insert(key, value);
-                                                    }
-                                                }
-                                                None => list.push(left.unwrap_or(Value::Null)),
-                                            }
-                                        }
-                                        match enclosing {
-                                            Some(previous) => {
-                                                event.set("_ingest._value", previous)?;
-                                            }
-                                            None => {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        if let Some(previous) = enclosing_key {
-                                            event.set("_ingest._key", previous)?;
-                                        }
-                                        event.set(
-                                            "_ingest._value.cves",
-                                            if keyed {
-                                                Value::Object(fields)
-                                            } else {
-                                                Value::Array(list)
-                                            },
-                                        )?;
-                                    }
+                                        })?;
+                                    event.set("_ingest._value.created_time", converted)?;
                                 }
-                                Ok(())
-                            })();
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
                             }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.malware",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -27714,180 +26763,174 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.malware").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.created_time") {
+                                gsub_field(
+                                    event,
+                                    "_ingest._value.created_time",
+                                    "_ingest._value.created_time",
+                                    cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                                    "$1",
+                                )?;
                             }
-                            event.set("_ingest._value", item)?;
-                            // ignore_failure: true
-                            let _ = (|| -> Result<()> {
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.modified_time") {
+                                if let Some(val) = event.get("_ingest._value.modified_time") {
+                                    let converted =
+                                        convert_value(val, "string").map_err(|message| {
+                                            TransformError::ParseError {
+                                                path: "_ingest._value.modified_time".into(),
+                                                message,
+                                            }
+                                        })?;
+                                    event.set("_ingest._value.modified_time", converted)?;
+                                }
+                            }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            if event.has_value("_ingest._value.modified_time") {
+                                gsub_field(
+                                    event,
+                                    "_ingest._value.modified_time",
+                                    "_ingest._value.modified_time",
+                                    cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                                    "$1",
+                                )?;
+                            }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            // on_failure: 1 handler(s)
+                            if let Err(err) = (|| -> Result<()> {
+                                if let Some(date_str) =
+                                    event.get_as_string("_ingest._value.created_time_dt")
                                 {
-                                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                    // binds `_ingest._key` per entry, which is what a target of
-                                    // `<field>.{{{_ingest._key}}}` reads.
-                                    let subject = event.get("_ingest._value.cves").cloned();
-                                    let keyed = matches!(subject, Some(Value::Object(_)));
-                                    let entries: Vec<(Option<String>, Value)> = match subject {
-                                        Some(Value::Array(items)) => {
-                                            items.into_iter().map(|v| (None, v)).collect()
-                                        }
-                                        Some(Value::Object(fields)) => {
-                                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                        }
-                                        _ => Vec::new(),
-                                    };
-                                    if !entries.is_empty() {
-                                        // A NESTED loop borrows the same slots, so the enclosing
-                                        // entry is saved and put back afterwards.
-                                        let enclosing = event.get("_ingest._value").cloned();
-                                        let enclosing_key = event.get("_ingest._key").cloned();
-                                        let mut list = Vec::with_capacity(entries.len());
-                                        let mut fields = Map::new();
-                                        for (key, item) in entries {
-                                            if let Some(key) = key.as_deref() {
-                                                event.set(
-                                                    "_ingest._key",
-                                                    Value::String(key.to_string()),
-                                                )?;
-                                            }
-                                            event.set("_ingest._value", item)?;
-                                            // on_failure: 1 handler(s)
-                                            if let Err(err) = (|| -> Result<()> {
-                                                if let Some(date_str) = event
-                                                    .get_as_string("_ingest._value.created_time")
-                                                {
-                                                    match parse_date_out(
-                                                        &date_str,
-                                                        &["UNIX_MS"],
-                                                        None,
-                                                        None,
-                                                    ) {
-                                                        Some(parsed) => event.set(
-                                                            "_ingest._value.created_time",
-                                                            parsed,
-                                                        )?,
-                                                        None => {
-                                                            return Err(TransformError::ParseError {
-                path: "_ingest._value.created_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                                        }
-                                                    }
-                                                }
-                                                Ok(())
-                                            })(
-                                            ) {
-                                                event.set(
-                                                    "_ingest.on_failure_message",
-                                                    err.to_string(),
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_type",
-                                                    "date",
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_tag",
-                                                    "date_malware_cves_created_time",
-                                                )?;
-                                                event.remove("_ingest._value.created_time");
-                                                event.remove("_ingest.on_failure_message");
-                                                event.remove("_ingest.on_failure_processor_type");
-                                                event.remove("_ingest.on_failure_processor_tag");
-                                                if event
-                                                    .get_object("_ingest")
-                                                    .is_some_and(|m| m.is_empty())
-                                                {
-                                                    event.remove("_ingest");
-                                                }
-                                            }
-                                            let left = event.remove("_ingest._value");
-                                            match key {
-                                                // An entry the body renamed AWAY is gone from the
-                                                // object, which is how a foreach lifts fields up.
-                                                Some(key) => {
-                                                    if let Some(value) = left {
-                                                        fields.insert(key, value);
-                                                    }
-                                                }
-                                                None => list.push(left.unwrap_or(Value::Null)),
-                                            }
-                                        }
-                                        match enclosing {
-                                            Some(previous) => {
-                                                event.set("_ingest._value", previous)?;
-                                            }
-                                            None => {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        if let Some(previous) = enclosing_key {
-                                            event.set("_ingest._key", previous)?;
-                                        }
-                                        event.set(
-                                            "_ingest._value.cves",
-                                            if keyed {
-                                                Value::Object(fields)
-                                            } else {
-                                                Value::Array(list)
-                                            },
-                                        )?;
-                                    }
+                                    let parsed = parse_date_or_error(
+                                        "_ingest._value.created_time_dt",
+                                        &date_str,
+                                        &["ISO8601"],
+                                        None,
+                                        None,
+                                    )?;
+                                    event.set("_ingest._value.created_time_dt", parsed)?;
                                 }
                                 Ok(())
-                            })();
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
+                            })() {
+                                event.set("_ingest.on_failure_message", err.to_string())?;
+                                event.set("_ingest.on_failure_processor_type", "date")?;
+                                event.set(
+                                    "_ingest.on_failure_processor_tag",
+                                    "date_malware_cves_created_time_dt",
+                                )?;
+                                event.remove("_ingest._value.created_time_dt");
+                                event.remove("_ingest.on_failure_message");
+                                event.remove("_ingest.on_failure_processor_type");
+                                event.remove("_ingest.on_failure_processor_tag");
+                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                    event.remove("_ingest");
                                 }
-                                None => list.push(left.unwrap_or(Value::Null)),
                             }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = { event.get("ocsf.malware").is_some_and(|v| v.is_array()) };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            // on_failure: 1 handler(s)
+                            if let Err(err) = (|| -> Result<()> {
+                                if let Some(date_str) =
+                                    event.get_as_string("_ingest._value.created_time")
+                                {
+                                    let parsed = parse_date_or_error(
+                                        "_ingest._value.created_time",
+                                        &date_str,
+                                        &["UNIX_MS"],
+                                        None,
+                                        None,
+                                    )?;
+                                    event.set("_ingest._value.created_time", parsed)?;
+                                }
+                                Ok(())
+                            })() {
+                                event.set("_ingest.on_failure_message", err.to_string())?;
+                                event.set("_ingest.on_failure_processor_type", "date")?;
+                                event.set(
+                                    "_ingest.on_failure_processor_tag",
+                                    "date_malware_cves_created_time",
+                                )?;
+                                event.remove("_ingest._value.created_time");
+                                event.remove("_ingest.on_failure_message");
+                                event.remove("_ingest.on_failure_processor_type");
+                                event.remove("_ingest.on_failure_processor_tag");
+                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                    event.remove("_ingest");
+                                }
                             }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.malware",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -28080,180 +27123,46 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.malware").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // ignore_failure: true
-                            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            // on_failure: 1 handler(s)
+                            if let Err(err) = (|| -> Result<()> {
+                                if let Some(date_str) =
+                                    event.get_as_string("_ingest._value.modified_time_dt")
                                 {
-                                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                    // binds `_ingest._key` per entry, which is what a target of
-                                    // `<field>.{{{_ingest._key}}}` reads.
-                                    let subject = event.get("_ingest._value.cves").cloned();
-                                    let keyed = matches!(subject, Some(Value::Object(_)));
-                                    let entries: Vec<(Option<String>, Value)> = match subject {
-                                        Some(Value::Array(items)) => {
-                                            items.into_iter().map(|v| (None, v)).collect()
-                                        }
-                                        Some(Value::Object(fields)) => {
-                                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                        }
-                                        _ => Vec::new(),
-                                    };
-                                    if !entries.is_empty() {
-                                        // A NESTED loop borrows the same slots, so the enclosing
-                                        // entry is saved and put back afterwards.
-                                        let enclosing = event.get("_ingest._value").cloned();
-                                        let enclosing_key = event.get("_ingest._key").cloned();
-                                        let mut list = Vec::with_capacity(entries.len());
-                                        let mut fields = Map::new();
-                                        for (key, item) in entries {
-                                            if let Some(key) = key.as_deref() {
-                                                event.set(
-                                                    "_ingest._key",
-                                                    Value::String(key.to_string()),
-                                                )?;
-                                            }
-                                            event.set("_ingest._value", item)?;
-                                            // on_failure: 1 handler(s)
-                                            if let Err(err) = (|| -> Result<()> {
-                                                if let Some(date_str) = event.get_as_string(
-                                                    "_ingest._value.modified_time_dt",
-                                                ) {
-                                                    match parse_date_out(
-                                                        &date_str,
-                                                        &["ISO8601"],
-                                                        None,
-                                                        None,
-                                                    ) {
-                                                        Some(parsed) => event.set(
-                                                            "_ingest._value.modified_time_dt",
-                                                            parsed,
-                                                        )?,
-                                                        None => {
-                                                            return Err(TransformError::ParseError {
-                path: "_ingest._value.modified_time_dt".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                                        }
-                                                    }
-                                                }
-                                                Ok(())
-                                            })(
-                                            ) {
-                                                event.set(
-                                                    "_ingest.on_failure_message",
-                                                    err.to_string(),
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_type",
-                                                    "date",
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_tag",
-                                                    "date_malware_cves_modified_time_dt",
-                                                )?;
-                                                event.remove("_ingest._value.modified_time_dt");
-                                                event.remove("_ingest.on_failure_message");
-                                                event.remove("_ingest.on_failure_processor_type");
-                                                event.remove("_ingest.on_failure_processor_tag");
-                                                if event
-                                                    .get_object("_ingest")
-                                                    .is_some_and(|m| m.is_empty())
-                                                {
-                                                    event.remove("_ingest");
-                                                }
-                                            }
-                                            let left = event.remove("_ingest._value");
-                                            match key {
-                                                // An entry the body renamed AWAY is gone from the
-                                                // object, which is how a foreach lifts fields up.
-                                                Some(key) => {
-                                                    if let Some(value) = left {
-                                                        fields.insert(key, value);
-                                                    }
-                                                }
-                                                None => list.push(left.unwrap_or(Value::Null)),
-                                            }
-                                        }
-                                        match enclosing {
-                                            Some(previous) => {
-                                                event.set("_ingest._value", previous)?;
-                                            }
-                                            None => {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        if let Some(previous) = enclosing_key {
-                                            event.set("_ingest._key", previous)?;
-                                        }
-                                        event.set(
-                                            "_ingest._value.cves",
-                                            if keyed {
-                                                Value::Object(fields)
-                                            } else {
-                                                Value::Array(list)
-                                            },
-                                        )?;
-                                    }
+                                    let parsed = parse_date_or_error(
+                                        "_ingest._value.modified_time_dt",
+                                        &date_str,
+                                        &["ISO8601"],
+                                        None,
+                                        None,
+                                    )?;
+                                    event.set("_ingest._value.modified_time_dt", parsed)?;
                                 }
                                 Ok(())
-                            })();
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
+                            })() {
+                                event.set("_ingest.on_failure_message", err.to_string())?;
+                                event.set("_ingest.on_failure_processor_type", "date")?;
+                                event.set(
+                                    "_ingest.on_failure_processor_tag",
+                                    "date_malware_cves_modified_time_dt",
+                                )?;
+                                event.remove("_ingest._value.modified_time_dt");
+                                event.remove("_ingest.on_failure_message");
+                                event.remove("_ingest.on_failure_processor_type");
+                                event.remove("_ingest.on_failure_processor_tag");
+                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                    event.remove("_ingest");
                                 }
-                                None => list.push(left.unwrap_or(Value::Null)),
                             }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.malware",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -28261,180 +27170,46 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.malware").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // ignore_failure: true
-                            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.malware", |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        foreach_array(event, "_ingest._value.cves", |event| {
+                            // on_failure: 1 handler(s)
+                            if let Err(err) = (|| -> Result<()> {
+                                if let Some(date_str) =
+                                    event.get_as_string("_ingest._value.modified_time")
                                 {
-                                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                                    // binds `_ingest._key` per entry, which is what a target of
-                                    // `<field>.{{{_ingest._key}}}` reads.
-                                    let subject = event.get("_ingest._value.cves").cloned();
-                                    let keyed = matches!(subject, Some(Value::Object(_)));
-                                    let entries: Vec<(Option<String>, Value)> = match subject {
-                                        Some(Value::Array(items)) => {
-                                            items.into_iter().map(|v| (None, v)).collect()
-                                        }
-                                        Some(Value::Object(fields)) => {
-                                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                                        }
-                                        _ => Vec::new(),
-                                    };
-                                    if !entries.is_empty() {
-                                        // A NESTED loop borrows the same slots, so the enclosing
-                                        // entry is saved and put back afterwards.
-                                        let enclosing = event.get("_ingest._value").cloned();
-                                        let enclosing_key = event.get("_ingest._key").cloned();
-                                        let mut list = Vec::with_capacity(entries.len());
-                                        let mut fields = Map::new();
-                                        for (key, item) in entries {
-                                            if let Some(key) = key.as_deref() {
-                                                event.set(
-                                                    "_ingest._key",
-                                                    Value::String(key.to_string()),
-                                                )?;
-                                            }
-                                            event.set("_ingest._value", item)?;
-                                            // on_failure: 1 handler(s)
-                                            if let Err(err) = (|| -> Result<()> {
-                                                if let Some(date_str) = event
-                                                    .get_as_string("_ingest._value.modified_time")
-                                                {
-                                                    match parse_date_out(
-                                                        &date_str,
-                                                        &["UNIX_MS"],
-                                                        None,
-                                                        None,
-                                                    ) {
-                                                        Some(parsed) => event.set(
-                                                            "_ingest._value.modified_time",
-                                                            parsed,
-                                                        )?,
-                                                        None => {
-                                                            return Err(TransformError::ParseError {
-                path: "_ingest._value.modified_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                                        }
-                                                    }
-                                                }
-                                                Ok(())
-                                            })(
-                                            ) {
-                                                event.set(
-                                                    "_ingest.on_failure_message",
-                                                    err.to_string(),
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_type",
-                                                    "date",
-                                                )?;
-                                                event.set(
-                                                    "_ingest.on_failure_processor_tag",
-                                                    "date_malware_cves_modified_time",
-                                                )?;
-                                                event.remove("_ingest._value.modified_time");
-                                                event.remove("_ingest.on_failure_message");
-                                                event.remove("_ingest.on_failure_processor_type");
-                                                event.remove("_ingest.on_failure_processor_tag");
-                                                if event
-                                                    .get_object("_ingest")
-                                                    .is_some_and(|m| m.is_empty())
-                                                {
-                                                    event.remove("_ingest");
-                                                }
-                                            }
-                                            let left = event.remove("_ingest._value");
-                                            match key {
-                                                // An entry the body renamed AWAY is gone from the
-                                                // object, which is how a foreach lifts fields up.
-                                                Some(key) => {
-                                                    if let Some(value) = left {
-                                                        fields.insert(key, value);
-                                                    }
-                                                }
-                                                None => list.push(left.unwrap_or(Value::Null)),
-                                            }
-                                        }
-                                        match enclosing {
-                                            Some(previous) => {
-                                                event.set("_ingest._value", previous)?;
-                                            }
-                                            None => {
-                                                event.remove("_ingest");
-                                            }
-                                        }
-                                        if let Some(previous) = enclosing_key {
-                                            event.set("_ingest._key", previous)?;
-                                        }
-                                        event.set(
-                                            "_ingest._value.cves",
-                                            if keyed {
-                                                Value::Object(fields)
-                                            } else {
-                                                Value::Array(list)
-                                            },
-                                        )?;
-                                    }
+                                    let parsed = parse_date_or_error(
+                                        "_ingest._value.modified_time",
+                                        &date_str,
+                                        &["UNIX_MS"],
+                                        None,
+                                        None,
+                                    )?;
+                                    event.set("_ingest._value.modified_time", parsed)?;
                                 }
                                 Ok(())
-                            })();
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
+                            })() {
+                                event.set("_ingest.on_failure_message", err.to_string())?;
+                                event.set("_ingest.on_failure_processor_type", "date")?;
+                                event.set(
+                                    "_ingest.on_failure_processor_tag",
+                                    "date_malware_cves_modified_time",
+                                )?;
+                                event.remove("_ingest._value.modified_time");
+                                event.remove("_ingest.on_failure_message");
+                                event.remove("_ingest.on_failure_processor_type");
+                                event.remove("_ingest.on_failure_processor_tag");
+                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                                    event.remove("_ingest");
                                 }
-                                None => list.push(left.unwrap_or(Value::Null)),
                             }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.malware",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
-                    }
-                }
+                            Ok(())
+                        })?;
+                        Ok(())
+                    })();
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -30046,7 +28821,7 @@ fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_12(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.class_uid")
             && [
@@ -30242,7 +29017,8 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ocsf.tls.certificate.expiration_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.tls.certificate.expiration_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -30251,17 +29027,8 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("ocsf.tls.certificate.expiration_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.tls.certificate.expiration_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.tls.certificate.expiration_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -30339,17 +29106,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.tls.certificate.expiration_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("ocsf.tls.certificate.expiration_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.tls.certificate.expiration_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.tls.certificate.expiration_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.tls.certificate.expiration_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -30448,7 +29212,8 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.tls.certificate.created_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.tls.certificate.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -30457,17 +29222,8 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("ocsf.tls.certificate.created_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.tls.certificate.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.tls.certificate.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -30512,15 +29268,14 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.tls.certificate.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.tls.certificate.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.tls.certificate.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.tls.certificate.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.tls.certificate.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31361,11 +30116,6 @@ fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_object_user"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("ocsf.class_uid")
             && ["1001", "4006", "4010", "4011", "6006"]
@@ -31399,7 +30149,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.accessed_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.accessed_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -31408,15 +30159,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.file.accessed_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.accessed_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.file.accessed_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31468,15 +30212,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.accessed_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.file.accessed_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.accessed_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.accessed_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.file.accessed_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31528,7 +30271,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.created_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -31537,15 +30281,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.file.created_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.file.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31597,15 +30334,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.file.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.file.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31739,7 +30475,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.modified_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.modified_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -31748,15 +30485,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.file.modified_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.modified_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.file.modified_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31808,15 +30538,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.modified_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.file.modified_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.modified_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.file.modified_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -31988,7 +30717,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ocsf.file.signature.certificate.expiration_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.signature.certificate.expiration_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -31997,16 +30727,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event
-                            .set("ocsf.file.signature.certificate.expiration_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.signature.certificate.expiration_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.file.signature.certificate.expiration_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -32060,17 +30782,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ocsf.file.signature.certificate.expiration_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("ocsf.file.signature.certificate.expiration_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.signature.certificate.expiration_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.signature.certificate.expiration_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.file.signature.certificate.expiration_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -32374,7 +31093,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ocsf.file.signature.certificate.created_time_dt")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.signature.certificate.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -32383,17 +31103,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("ocsf.file.signature.certificate.created_time_dt", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.signature.certificate.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.file.signature.certificate.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -32440,17 +31151,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 if let Some(date_str) =
                     event.get_as_string("ocsf.file.signature.certificate.created_time")
                 {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => {
-                            event.set("ocsf.file.signature.certificate.created_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.signature.certificate.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.signature.certificate.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.file.signature.certificate.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -32495,7 +31203,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.signature.created_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.signature.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -32504,15 +31213,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.file.signature.created_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.signature.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.file.signature.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -32557,15 +31259,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.file.signature.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.file.signature.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.file.signature.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.file.signature.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.file.signature.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -32907,16 +31608,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                 return Ok(outcome);
             }
         }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_7(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
         // End nested pipeline: "pipeline_object_system_activity_helper"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_13(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ocsf.category_uid") && event.get_str("ocsf.category_uid") == Some("1") };
     if _cond {
@@ -33147,15 +31846,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.job.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.job.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.job.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.job.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.job.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33197,7 +31895,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.job.created_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.job.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -33206,15 +31905,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.job.created_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.job.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.job.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33259,15 +31951,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.job.last_run_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.job.last_run_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.job.last_run_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.job.last_run_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.job.last_run_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33309,7 +32000,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.job.last_run_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.job.last_run_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -33318,15 +32010,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.job.last_run_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.job.last_run_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.job.last_run_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33371,15 +32056,14 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.job.next_run_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.job.next_run_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.job.next_run_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.job.next_run_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.job.next_run_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33421,7 +32105,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.job.next_run_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.job.next_run_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -33430,15 +32115,8 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.job.next_run_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.job.next_run_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.job.next_run_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33638,11 +32316,6 @@ fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_category_system_activity"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ocsf.category_uid") && event.get_str("ocsf.category_uid") == Some("2") };
     if _cond {
@@ -33773,7 +32446,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.created_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -33782,15 +32456,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33835,15 +32502,14 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("event.created", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.created", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33888,7 +32554,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.created_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.created_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -33897,15 +32564,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.finding.created_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.created_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.finding.created_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -33950,15 +32610,14 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.created_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.finding.created_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.created_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.created_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.finding.created_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34003,7 +32662,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.first_seen_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.first_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -34012,15 +32672,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.finding.first_seen_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.first_seen_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.finding.first_seen_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34065,15 +32718,14 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.first_seen_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.finding.first_seen_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.first_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.first_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.finding.first_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34118,7 +32770,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.last_seen_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.last_seen_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -34127,15 +32780,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.finding.last_seen_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.last_seen_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.finding.last_seen_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34180,15 +32826,14 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.last_seen_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.finding.last_seen_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.last_seen_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.last_seen_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.finding.last_seen_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34233,7 +32878,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.modified_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.modified_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -34242,15 +32888,8 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.finding.modified_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.modified_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.finding.modified_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34295,15 +32934,14 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.finding.modified_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.finding.modified_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.finding.modified_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.finding.modified_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.finding.modified_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -34872,108 +33510,20 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.vulnerabilities").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.cve.created_time_dt")
-                                {
-                                    match parse_date_out(
-                                        &date_str,
-                                        &[
-                                            "ISO8601",
-                                            "UNIX_MS",
-                                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                        ],
-                                        None,
-                                        None,
-                                    ) {
-                                        Some(parsed) => {
-                                            event.set("_ingest.cve.created_time_dt", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.cve.created_time_dt".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time_dt") {
+                        if let Some(val) = event.get("_ingest._value.cve.created_time_dt") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.created_time_dt".into(),
+                                    message,
                                 }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "date_vulnerabilities_cve_created_time_dt",
-                                )?;
-                                event.remove("_ingest._value.cve.created_time_dt");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
+                            })?;
+                            event.set("_ingest._value.cve.created_time_dt", converted)?;
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.vulnerabilities",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -34985,99 +33535,18 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.vulnerabilities").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.cve.created_time")
-                                {
-                                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                        Some(parsed) => {
-                                            event.set("_ingest.cve.created_time", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.cve.created_time".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "date_vulnerabilities_cve_created_time",
-                                )?;
-                                event.remove("_ingest._value.cve.created_time");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.vulnerabilities",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time_dt") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.created_time_dt",
+                            "_ingest._value.cve.created_time_dt",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
                         )?;
                     }
-                }
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -35089,108 +33558,20 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.vulnerabilities").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.cve.modified_time_dt")
-                                {
-                                    match parse_date_out(
-                                        &date_str,
-                                        &[
-                                            "ISO8601",
-                                            "UNIX_MS",
-                                            "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
-                                        ],
-                                        None,
-                                        None,
-                                    ) {
-                                        Some(parsed) => {
-                                            event.set("_ingest.cve.modified_time_dt", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.cve.modified_time_dt".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time") {
+                        if let Some(val) = event.get("_ingest._value.cve.created_time") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.created_time".into(),
+                                    message,
                                 }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "date_vulnerabilities_cve_modified_time_dt",
-                                )?;
-                                event.remove("_ingest._value.cve.modified_time_dt");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
+                            })?;
+                            event.set("_ingest._value.cve.created_time", converted)?;
                         }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.vulnerabilities",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
-                        )?;
                     }
-                }
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -35202,99 +33583,298 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         if _cond {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
-                {
-                    // A foreach walks a LIST or an OBJECT: over an object Elastic
-                    // binds `_ingest._key` per entry, which is what a target of
-                    // `<field>.{{{_ingest._key}}}` reads.
-                    let subject = event.get("ocsf.vulnerabilities").cloned();
-                    let keyed = matches!(subject, Some(Value::Object(_)));
-                    let entries: Vec<(Option<String>, Value)> = match subject {
-                        Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                        Some(Value::Object(fields)) => {
-                            fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                        }
-                        _ => Vec::new(),
-                    };
-                    if !entries.is_empty() {
-                        // A NESTED loop borrows the same slots, so the enclosing
-                        // entry is saved and put back afterwards.
-                        let enclosing = event.get("_ingest._value").cloned();
-                        let enclosing_key = event.get("_ingest._key").cloned();
-                        let mut list = Vec::with_capacity(entries.len());
-                        let mut fields = Map::new();
-                        for (key, item) in entries {
-                            if let Some(key) = key.as_deref() {
-                                event.set("_ingest._key", Value::String(key.to_string()))?;
-                            }
-                            event.set("_ingest._value", item)?;
-                            // on_failure: 1 handler(s)
-                            if let Err(err) = (|| -> Result<()> {
-                                if let Some(date_str) =
-                                    event.get_as_string("_ingest._value.cve.modified_time")
-                                {
-                                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                                        Some(parsed) => {
-                                            event.set("_ingest.cve.modified_time", parsed)?
-                                        }
-                                        None => {
-                                            return Err(TransformError::ParseError {
-                                                path: "_ingest._value.cve.modified_time".into(),
-                                                message: format!(
-                                                    "unable to parse date [{date_str}]"
-                                                ),
-                                            });
-                                        }
-                                    }
-                                }
-                                Ok(())
-                            })() {
-                                event.set("_ingest.on_failure_message", err.to_string())?;
-                                event.set("_ingest.on_failure_processor_type", "date")?;
-                                event.set(
-                                    "_ingest.on_failure_processor_tag",
-                                    "date_vulnerabilities_cve_modified_time",
-                                )?;
-                                event.remove("_ingest._value.cve.modified_time");
-                                event.remove("_ingest.on_failure_message");
-                                event.remove("_ingest.on_failure_processor_type");
-                                event.remove("_ingest.on_failure_processor_tag");
-                                if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
-                                    event.remove("_ingest");
-                                }
-                            }
-                            let left = event.remove("_ingest._value");
-                            match key {
-                                // An entry the body renamed AWAY is gone from the
-                                // object, which is how a foreach lifts fields up.
-                                Some(key) => {
-                                    if let Some(value) = left {
-                                        fields.insert(key, value);
-                                    }
-                                }
-                                None => list.push(left.unwrap_or(Value::Null)),
-                            }
-                        }
-                        match enclosing {
-                            Some(previous) => {
-                                event.set("_ingest._value", previous)?;
-                            }
-                            None => {
-                                event.remove("_ingest");
-                            }
-                        }
-                        if let Some(previous) = enclosing_key {
-                            event.set("_ingest._key", previous)?;
-                        }
-                        event.set(
-                            "ocsf.vulnerabilities",
-                            if keyed {
-                                Value::Object(fields)
-                            } else {
-                                Value::Array(list)
-                            },
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.created_time") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.created_time",
+                            "_ingest._value.cve.created_time",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
                         )?;
                     }
-                }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time_dt") {
+                        if let Some(val) = event.get("_ingest._value.cve.modified_time_dt") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.modified_time_dt".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.modified_time_dt", converted)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time_dt") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.modified_time_dt",
+                            "_ingest._value.cve.modified_time_dt",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time") {
+                        if let Some(val) = event.get("_ingest._value.cve.modified_time") {
+                            let converted = convert_value(val, "string").map_err(|message| {
+                                TransformError::ParseError {
+                                    path: "_ingest._value.cve.modified_time".into(),
+                                    message,
+                                }
+                            })?;
+                            event.set("_ingest._value.cve.modified_time", converted)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    if event.has_value("_ingest._value.cve.modified_time") {
+                        gsub_field(
+                            event,
+                            "_ingest._value.cve.modified_time",
+                            "_ingest._value.cve.modified_time",
+                            cached_regex!("^([1-9][0-9]{11,13})[0-9]{3}$"),
+                            "$1",
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.cve.created_time_dt")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.cve.created_time_dt",
+                                &date_str,
+                                &[
+                                    "ISO8601",
+                                    "UNIX_MS",
+                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                ],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.cve.created_time_dt", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_vulnerabilities_cve_created_time_dt",
+                        )?;
+                        event.remove("_ingest._value.cve.created_time_dt");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.cve.created_time")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.cve.created_time",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.cve.created_time", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_vulnerabilities_cve_created_time",
+                        )?;
+                        event.remove("_ingest._value.cve.created_time");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.cve.modified_time_dt")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.cve.modified_time_dt",
+                                &date_str,
+                                &[
+                                    "ISO8601",
+                                    "UNIX_MS",
+                                    "yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]X",
+                                ],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.cve.modified_time_dt", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_vulnerabilities_cve_modified_time_dt",
+                        )?;
+                        event.remove("_ingest._value.cve.modified_time_dt");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
+                Ok(())
+            })();
+        }
+        let _cond = {
+            event
+                .get("ocsf.vulnerabilities")
+                .is_some_and(|v| v.is_array())
+        };
+        if _cond {
+            // ignore_failure: true
+            let _ = (|| -> Result<()> {
+                foreach_array(event, "ocsf.vulnerabilities", |event| {
+                    // on_failure: 1 handler(s)
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) =
+                            event.get_as_string("_ingest._value.cve.modified_time")
+                        {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.cve.modified_time",
+                                &date_str,
+                                &["UNIX_MS"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.cve.modified_time", parsed)?;
+                        }
+                        Ok(())
+                    })() {
+                        event.set("_ingest.on_failure_message", err.to_string())?;
+                        event.set("_ingest.on_failure_processor_type", "date")?;
+                        event.set(
+                            "_ingest.on_failure_processor_tag",
+                            "date_vulnerabilities_cve_modified_time",
+                        )?;
+                        event.remove("_ingest._value.cve.modified_time");
+                        event.remove("_ingest.on_failure_message");
+                        event.remove("_ingest.on_failure_processor_type");
+                        event.remove("_ingest.on_failure_processor_tag");
+                        if event.get_object("_ingest").is_some_and(|m| m.is_empty()) {
+                            event.remove("_ingest");
+                        }
+                    }
+                    Ok(())
+                })?;
                 Ok(())
             })();
         }
@@ -35553,21 +34133,14 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // Begin nested pipeline: "pipeline_category_identity_and_access_management"
         {
             let mut ran_to_end = false;
+            let outcome = steps_7(event, &mut ran_to_end)?;
+            if !ran_to_end {
+                return Ok(outcome);
+            }
+        }
+        {
+            let mut ran_to_end = false;
             let outcome = steps_8(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_9(event, &mut ran_to_end)?;
-            if !ran_to_end {
-                return Ok(outcome);
-            }
-        }
-        {
-            let mut ran_to_end = false;
-            let outcome = steps_10(event, &mut ran_to_end)?;
             if !ran_to_end {
                 return Ok(outcome);
             }
@@ -35579,7 +34152,7 @@ fn steps_16(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
     Ok(TransformResult::Continue)
 }
 
-fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
+fn steps_14(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ocsf.category_uid") && event.get_str("ocsf.category_uid") == Some("4") };
     if _cond {
@@ -35858,7 +34431,8 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.query_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.query_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -35867,15 +34441,8 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.query_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.query_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.query_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -35915,15 +34482,14 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.query_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.query_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.query_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.query_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.query_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -35982,7 +34548,8 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.response_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.response_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -35991,15 +34558,8 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.response_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.response_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.response_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -36040,15 +34600,14 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.response_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.response_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.response_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.response_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.response_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -37642,7 +36201,8 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.expiration_time_dt") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "ocsf.expiration_time_dt",
                         &date_str,
                         &[
                             "ISO8601",
@@ -37651,15 +36211,8 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
                         ],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("ocsf.expiration_time_dt", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.expiration_time_dt".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("ocsf.expiration_time_dt", parsed)?;
                 }
                 Ok(())
             })() {
@@ -37704,15 +36257,14 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("ocsf.expiration_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("ocsf.expiration_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "ocsf.expiration_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "ocsf.expiration_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("ocsf.expiration_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -37901,11 +36453,6 @@ fn steps_17(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_category_network_activity"
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_18(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ocsf.category_uid") && event.get_str("ocsf.category_uid") == Some("6") };
     if _cond {
@@ -38273,6 +36820,11 @@ fn steps_18(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tra
         // End nested pipeline: "pipeline_category_application_activity"
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_15(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond =
         { event.has_value("ocsf.category_uid") && event.get_str("ocsf.category_uid") == Some("5") };
     if _cond {

@@ -5,9 +5,9 @@
 
 use dfe_runtime::Transform;
 use dfe_transforms::filebeat::{
-    auditd_log, aws_cloudtrail, box_events_events, cisco_ftd, cisco_secure_email_gateway_log,
-    coredns_log, elasticsearch_slowlog, f5_bigip_log, falco_alerts, fortinet,
-    fortinet_fortimanager_log, gcp_audit, jamf_protect_telemetry, juniper_srx_log,
+    amazon_security_lake_event, auditd_log, aws_cloudtrail, box_events_events, cisco_ftd,
+    cisco_secure_email_gateway_log, coredns_log, elasticsearch_slowlog, f5_bigip_log, falco_alerts,
+    fortinet, fortinet_fortimanager_log, gcp_audit, jamf_protect_telemetry, juniper_srx_log,
     m365_defender_event, microsoft_dhcp_log, netskope_alerts_events_v2, okta, panw, pfsense_log,
     rapid7_insightvm_asset_vulnerability, sentinel_one_cloud_funnel_event, sophos_xg,
     sysmon_linux_log, teleport_audit, ti_cif3_feed, ti_crowdstrike_ioc, ti_opencti_indicator,
@@ -99,6 +99,11 @@ fn a_value_lands_where_the_source_means_it() {
         "priority": "Notice",
         "output_fields": { "fd.cip": "192.0.2.1" },
     });
+    let finding =
+        |cve: Value| sent(json!({ "category_uid": 2, "vulnerabilities": [{ "cve": cve }] }));
+    let (micros, dated) = (1_722_327_712_965_081_i64, "2024-07-30T08:21:52.965Z");
+    let lake: &dyn Transform = &amazon_security_lake_event::default::Default;
+    let vulnerabilities = "ocsf.vulnerabilities";
     let sophos: &dyn Transform = &sophos_xg::default::Default;
     let jamf_protect: &dyn Transform = &jamf_protect_telemetry::default::Default;
     let status = "http.response.status_code";
@@ -121,6 +126,61 @@ fn a_value_lands_where_the_source_means_it() {
             refused,
             "dns.response_code",
             json!("REFUSED"),
+        ),
+        (
+            lake,
+            finding(json!({
+                "created_time": micros, "created_time_dt": micros,
+                "modified_time": micros.to_string(), "modified_time_dt": micros,
+            })),
+            vulnerabilities,
+            json!([{ "cve": {
+                "created_time": dated, "created_time_dt": dated,
+                "modified_time": dated, "modified_time_dt": dated,
+            } }]),
+        ),
+        (
+            lake,
+            finding(json!({
+                "created_time": 100_000_000_000_000_i64,
+                "modified_time": 99_999_999_999_999_i64,
+            })),
+            vulnerabilities,
+            json!([{ "cve": {
+                "created_time": "1973-03-03T09:46:40.000Z",
+                "modified_time": "5138-11-16T09:46:39.999Z",
+            } }]),
+        ),
+        (
+            lake,
+            finding(json!({
+                "created_time": 1_579_132_903_000_i64,
+                "modified_time_dt": "2024-07-30T08:21:52.965891Z",
+            })),
+            vulnerabilities,
+            json!([{ "cve": {
+                "created_time": "2020-01-16T00:01:43.000Z",
+                "modified_time_dt": dated,
+            } }]),
+        ),
+        (
+            lake,
+            finding(json!({
+                "created_time": 1_722_327_712_965_081_000_i64,
+                "modified_time": micros * 10,
+            })),
+            vulnerabilities,
+            json!([{ "cve": { "modified_time": "2515-10-14T11:38:49.650Z" } }]),
+        ),
+        (
+            lake,
+            sent(
+                json!({ "category_uid": 2, "class_uid": 2001, "malware": [{ "cves": [{
+                "created_time": micros, "modified_time": micros,
+            }] }] }),
+            ),
+            "ocsf.malware",
+            json!([{ "cves": [{ "created_time": dated, "modified_time": dated }] }]),
         ),
         (sophos, waf("-"), "event.action", json!("allowed")),
         (sophos, waf("-"), "event.kind", json!("event")),

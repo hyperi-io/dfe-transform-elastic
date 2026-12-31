@@ -81,15 +81,14 @@ impl Transform for Default {
             // ignore_failure: true
             let _ = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("cisco.secure_endpoint.timestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "cisco.secure_endpoint.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "cisco.secure_endpoint.timestamp",
+                        &date_str,
+                        &["UNIX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
                 Ok(())
             })();
@@ -185,15 +184,14 @@ impl Transform for Default {
                     if let Some(date_str) =
                         event.get_as_string("cisco.secure_endpoint.start_timestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cisco.secure_endpoint.start_timestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cisco.secure_endpoint.start_timestamp",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                     Ok(())
                 })();
@@ -908,20 +906,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("cisco.secure_endpoint.threat_hunting.incident_start_time")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set(
-                                "cisco.secure_endpoint.threat_hunting.incident_start_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path:
-                                        "cisco.secure_endpoint.threat_hunting.incident_start_time"
-                                            .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cisco.secure_endpoint.threat_hunting.incident_start_time",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "cisco.secure_endpoint.threat_hunting.incident_start_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })();
@@ -935,19 +930,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("cisco.secure_endpoint.threat_hunting.incident_end_time")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set(
-                                "cisco.secure_endpoint.threat_hunting.incident_end_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cisco.secure_endpoint.threat_hunting.incident_end_time"
-                                        .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cisco.secure_endpoint.threat_hunting.incident_end_time",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "cisco.secure_endpoint.threat_hunting.incident_end_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })();

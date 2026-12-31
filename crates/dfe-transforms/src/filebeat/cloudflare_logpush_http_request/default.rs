@@ -209,22 +209,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.EdgeStartTimestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.EdgeStartTimestamp",
                     &date_str,
                     &["UNIX_MS", "ISO8601", "yyyy-MM-dd'T'HH:mm:ssZ"],
                     Some("UTC"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("cloudflare_logpush.http_request.edge.start_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.EdgeStartTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cloudflare_logpush.http_request.edge.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -266,22 +258,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.EdgeEndTimestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.EdgeEndTimestamp",
                     &date_str,
                     &["UNIX_MS", "ISO8601", "yyyy-MM-dd'T'HH:mm:ssZ"],
                     Some("UTC"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("cloudflare_logpush.http_request.edge.end_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.EdgeEndTimestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cloudflare_logpush.http_request.edge.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -320,22 +304,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.Datetime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.Datetime",
                     &date_str,
                     &["UNIX_MS", "ISO8601", "yyyy-MM-dd'T'HH:mm:ssZ"],
                     Some("UTC"),
                     None,
-                ) {
-                    Some(parsed) => {
-                        event.set("cloudflare_logpush.http_request.datetime", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.Datetime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("cloudflare_logpush.http_request.datetime", parsed)?;
             }
             Ok(())
         })() {
@@ -396,7 +372,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.OriginResponseHTTPExpires") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.OriginResponseHTTPExpires",
                     &date_str,
                     &[
                         "ISO8601",
@@ -409,18 +386,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     Some("UTC"),
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cloudflare_logpush.http_request.origin.response.http.expires",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.OriginResponseHTTPExpires".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "cloudflare_logpush.http_request.origin.response.http.expires",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -462,7 +432,8 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.OriginResponseHTTPLastModified") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.OriginResponseHTTPLastModified",
                     &date_str,
                     &[
                         "ISO8601",
@@ -475,18 +446,11 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     Some("UTC"),
                     None,
-                ) {
-                    Some(parsed) => event.set(
-                        "cloudflare_logpush.http_request.origin.response.http.last_modified",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.OriginResponseHTTPLastModified".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set(
+                    "cloudflare_logpush.http_request.origin.response.http.last_modified",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2642,11 +2606,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.OriginTCPHandshakeDurationMs") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -2697,6 +2656,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("json.OriginTLSHandshakeDurationMs") != Some("") };
     if _cond {
         // on_failure: 1 handler(s)

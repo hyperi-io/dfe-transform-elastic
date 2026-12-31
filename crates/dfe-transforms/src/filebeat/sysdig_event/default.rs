@@ -1379,20 +1379,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "json.timestamp",
                     &date_str,
                     &["ISO8601"],
                     None,
                     Some("strict_date_optional_time_nanos"),
-                ) {
-                    Some(parsed) => event.set("sysdig.event.timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("sysdig.event.timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -1442,20 +1436,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("sysdig.event.content.fields.proc.pid_ts") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "sysdig.event.content.fields.proc.pid_ts",
                     &date_str,
                     &["ISO8601"],
                     None,
                     Some("strict_date_optional_time_nanos"),
-                ) {
-                    Some(parsed) => event.set("sysdig.event.content.fields.proc.pid_ts", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "sysdig.event.content.fields.proc.pid_ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("sysdig.event.content.fields.proc.pid_ts", parsed)?;
             }
             Ok(())
         })() {
@@ -1510,22 +1498,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("sysdig.event.content.fields.proc.ppid_ts")
             {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "sysdig.event.content.fields.proc.ppid_ts",
                     &date_str,
                     &["ISO8601"],
                     None,
                     Some("strict_date_optional_time_nanos"),
-                ) {
-                    Some(parsed) => {
-                        event.set("sysdig.event.content.fields.proc.ppid_ts", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "sysdig.event.content.fields.proc.ppid_ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("sysdig.event.content.fields.proc.ppid_ts", parsed)?;
             }
             Ok(())
         })() {
@@ -2653,11 +2633,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("cloud.project.id", v)?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("sysdig.event.labels.gcp.projectName") {
         event.rename(
             "sysdig.event.labels.gcp.projectName",
@@ -2696,6 +2671,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("host.name", v)?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("sysdig.event.labels.host.host_name") };
     if _cond {
         event.append_unique(

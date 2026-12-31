@@ -150,20 +150,14 @@ impl Transform for Default {
             let _cond = { event.has_value("digital_guardian.arc.dg_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("digital_guardian.arc.dg_time") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.dg_time",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("digital_guardian.arc.dg_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.dg_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.dg_time", parsed)?;
                 }
             }
 
@@ -172,17 +166,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("digital_guardian.arc.dg_processed_time")
                 {
-                    match parse_date_out(&date_str, &["epoch_millis"], None, None) {
-                        Some(parsed) => {
-                            event.set("digital_guardian.arc.dg_processed_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.dg_processed_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.dg_processed_time",
+                        &date_str,
+                        &["epoch_millis"],
+                        None,
+                        None,
+                    )?;
+                    event.set("digital_guardian.arc.dg_processed_time", parsed)?;
                 }
             }
 
@@ -191,102 +182,70 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("digital_guardian.arc.dg_local_timestamp")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.dg_local_timestamp",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("digital_guardian.arc.dg_local_timestamp", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.dg_local_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.dg_local_timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("digital_guardian.arc.pi_fal") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("digital_guardian.arc.pi_fal") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.pi_fal",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("digital_guardian.arc.pi_fal", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.pi_fal".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.pi_fal", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("digital_guardian.arc.pi_fcl") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("digital_guardian.arc.pi_fcl") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.pi_fcl",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("digital_guardian.arc.pi_fcl", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.pi_fcl".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.pi_fcl", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("digital_guardian.arc.pi_fml") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("digital_guardian.arc.pi_fml") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.pi_fml",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("digital_guardian.arc.pi_fml", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.pi_fml".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.pi_fml", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("digital_guardian.arc.inc_mtime") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("digital_guardian.arc.inc_mtime") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.inc_mtime",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("digital_guardian.arc.inc_mtime", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.inc_mtime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.inc_mtime", parsed)?;
                 }
             }
 
@@ -295,22 +254,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("digital_guardian.arc.dg_alert.alert_etl")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.dg_alert.alert_etl",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("digital_guardian.arc.dg_alert.alert_etl", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.dg_alert.alert_etl".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.dg_alert.alert_etl", parsed)?;
                 }
             }
 
@@ -319,22 +270,14 @@ impl Transform for Default {
                 if let Some(date_str) =
                     event.get_as_string("digital_guardian.arc.dg_alert.alert_etu")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "digital_guardian.arc.dg_alert.alert_etu",
                         &date_str,
                         &["yyyy-MM-dd hh:mm:ss a", "yyyy-MM-dd HH:mm:ss", "ISO8601"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("digital_guardian.arc.dg_alert.alert_etu", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "digital_guardian.arc.dg_alert.alert_etu".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("digital_guardian.arc.dg_alert.alert_etu", parsed)?;
                 }
             }
 

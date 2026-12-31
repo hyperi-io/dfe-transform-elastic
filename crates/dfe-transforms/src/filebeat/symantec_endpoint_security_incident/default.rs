@@ -176,15 +176,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ses.incident.device_time") {
-                        match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                            Some(parsed) => event.set("ses.incident.device_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ses.incident.device_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ses.incident.device_time",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ses.incident.device_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -227,15 +226,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ses.incident.time") {
-                        match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ses.incident.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ses.incident.time",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -281,15 +279,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ses.incident.time") {
-                        match parse_date_out(&date_str, &["UNIX_MS", "ISO8601"], None, None) {
-                            Some(parsed) => event.set("ses.incident.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ses.incident.time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ses.incident.time",
+                            &date_str,
+                            &["UNIX_MS", "ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ses.incident.time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -332,15 +329,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ses.incident.log_time") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("ses.incident.log_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ses.incident.log_time".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ses.incident.log_time",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ses.incident.log_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -383,15 +379,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ses.incident.created") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("ses.incident.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ses.incident.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ses.incident.created",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ses.incident.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -442,15 +437,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("ses.incident.modified") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set("ses.incident.modified", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "ses.incident.modified".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "ses.incident.modified",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("ses.incident.modified", parsed)?;
                     }
                     Ok(())
                 })() {

@@ -1106,22 +1106,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.parent_session.start_time")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.parent_session.start_time",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("panw.panos.parent_session.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.parent_session.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.parent_session.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -1153,22 +1145,14 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.parent_session.start_time")
                 {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.parent_session.start_time",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => {
-                            event.set("panw.panos.parent_session.start_time", parsed)?
-                        }
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.parent_session.start_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.parent_session.start_time", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2630,15 +2614,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.factorcompletiontime") {
-                    match parse_date_out(&date_str, &["yyyy/MM/dd HH:mm:ss"], None, None) {
-                        Some(parsed) => event.set("panw.panos.factorcompletiontime", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.factorcompletiontime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw.panos.factorcompletiontime",
+                        &date_str,
+                        &["yyyy/MM/dd HH:mm:ss"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw.panos.factorcompletiontime", parsed)?;
                 }
                 Ok(())
             })() {
@@ -2668,20 +2651,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.factorcompletiontime") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.factorcompletiontime",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("panw.panos.factorcompletiontime", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.factorcompletiontime".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.factorcompletiontime", parsed)?;
                 }
                 Ok(())
             })() {
@@ -4009,20 +3986,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_after") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.certificate.not_after",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("panw.panos.certificate.not_after", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.certificate.not_after".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.certificate.not_after", parsed)?;
                 }
                 Ok(())
             })() {
@@ -4053,20 +4024,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_after") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.certificate.not_after",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("panw.panos.certificate.not_after", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.certificate.not_after".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.certificate.not_after", parsed)?;
                 }
                 Ok(())
             })() {
@@ -4098,20 +4063,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_before") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.certificate.not_before",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                         None,
                         None,
-                    ) {
-                        Some(parsed) => event.set("panw.panos.certificate.not_before", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.certificate.not_before".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.certificate.not_before", parsed)?;
                 }
                 Ok(())
             })() {
@@ -4143,20 +4102,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 2 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("panw.panos.certificate.not_before") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "panw.panos.certificate.not_before",
                         &date_str,
                         &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                         event.get_str("event.timezone"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("panw.panos.certificate.not_before", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw.panos.certificate.not_before".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("panw.panos.certificate.not_before", parsed)?;
                 }
                 Ok(())
             })() {
@@ -6810,20 +6763,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.generated_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.generated_time",
                     &date_str,
                     &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.generated_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.generated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.generated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6855,20 +6802,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.generated_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.generated_time",
                     &date_str,
                     &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.generated_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.generated_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.generated_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6900,20 +6841,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.received_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.received_time",
                     &date_str,
                     &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.received_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.received_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.received_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6945,20 +6880,14 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.received_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.received_time",
                     &date_str,
                     &["yyyy/MM/dd HH:mm:ss", "strict_date_optional_time_nanos"],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.received_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.received_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.received_time", parsed)?;
             }
             Ok(())
         })() {
@@ -6990,7 +6919,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.logged_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.logged_time",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -6999,15 +6929,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.logged_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.logged_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.logged_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7040,7 +6963,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.logged_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.logged_time",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7049,15 +6973,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.logged_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.logged_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.logged_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7106,7 +7023,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.high_res_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.high_res_timestamp",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7115,15 +7033,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.high_resolution_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.high_res_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.high_resolution_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -7157,7 +7068,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("_temp_.high_res_timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_temp_.high_res_timestamp",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7166,15 +7078,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.high_resolution_timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_temp_.high_res_timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.high_resolution_timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -7225,7 +7130,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("event.start") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "event.start",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7234,15 +7140,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "event.start".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("event.start", parsed)?;
             }
             Ok(())
         })() {
@@ -7275,7 +7174,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("event.start") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "event.start",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7284,15 +7184,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("event.start", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "event.start".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("event.start", parsed)?;
             }
             Ok(())
         })() {
@@ -7325,7 +7218,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("panw.panos.start_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "panw.panos.start_time",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7334,15 +7228,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw.panos.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7375,7 +7262,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("panw.panos.start_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "panw.panos.start_time",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7384,15 +7272,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw.panos.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7428,7 +7309,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("panw.panos.parent_session.start_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "panw.panos.parent_session.start_time",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7437,15 +7319,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.parent_session.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw.panos.parent_session.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.parent_session.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7477,7 +7352,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 2 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("panw.panos.parent_session.start_time") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "panw.panos.parent_session.start_time",
                     &date_str,
                     &[
                         "yyyy/MM/dd HH:mm:ss",
@@ -7486,15 +7362,8 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                     ],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("panw.panos.parent_session.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "panw.panos.parent_session.start_time".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("panw.panos.parent_session.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8037,11 +7906,6 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("panw.panos.host.ip") {
@@ -8190,6 +8054,11 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 2 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("panw.panos.private.ipv6") {
@@ -10139,11 +10008,6 @@ fn steps_7(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("_temp_.srcuser") };
     if _cond {
         if event.has_value("_temp_.srcuser") {
@@ -10305,6 +10169,11 @@ fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         event.set("event.action", json!("flow_dropped"))?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_8(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.get_str("panw.panos.sub_type") == Some("drop") };
     if _cond {
         event.append_unique("event.type", json!("denied"))?;

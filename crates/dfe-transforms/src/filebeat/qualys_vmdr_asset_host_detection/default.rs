@@ -30,13 +30,6 @@ impl Transform for Default {
                     return Ok(outcome);
                 }
             }
-            {
-                let mut ran_to_end = false;
-                let outcome = steps_3(event, &mut ran_to_end)?;
-                if !ran_to_end {
-                    return Ok(outcome);
-                }
-            }
             Ok(TransformResult::Continue)
         })(event);
 
@@ -185,17 +178,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("interval_start") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("qualys_vmdr.asset_host_detection.interval_start", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "interval_start".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("interval_start", &date_str, &["ISO8601"], None, None)?;
+                event.set("qualys_vmdr.asset_host_detection.interval_start", parsed)?;
             }
             Ok(())
         })() {
@@ -821,18 +806,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.LAST_PC_SCANNED_DATE") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.last_pc_scanned_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.LAST_PC_SCANNED_DATE".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.LAST_PC_SCANNED_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.last_pc_scanned_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -877,18 +861,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.LAST_SCAN_DATETIME") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.last_scan_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.LAST_SCAN_DATETIME".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.LAST_SCAN_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.last_scan_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -933,18 +916,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.LAST_VM_AUTH_SCANNED_DATE") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.last_vm_auth_scanned_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.LAST_VM_AUTH_SCANNED_DATE".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.LAST_VM_AUTH_SCANNED_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.last_vm_auth_scanned_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -989,18 +971,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.LAST_VM_SCANNED_DATE") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.last_vm_scanned_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.LAST_VM_SCANNED_DATE".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "json.LAST_VM_SCANNED_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.last_vm_scanned_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1334,85 +1315,28 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.ec2.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.ec2.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_SUCCESS_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.success_date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.success_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_SUCCESS_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.ec2.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -1432,18 +1356,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.LAST_SUCCESS_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.last.success_date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.LAST_SUCCESS_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.LAST_SUCCESS_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.last.success_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1486,85 +1409,27 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.ec2.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.ec2.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_ERROR_DATE") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_ERROR_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.error.date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_ERROR_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.error.date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_ERROR_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.ec2.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -1584,18 +1449,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.LAST_ERROR_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.last.error.date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.LAST_ERROR_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.LAST_ERROR_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.ec2.attribute.last.error.date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1765,85 +1629,28 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.google.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.google.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_SUCCESS_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.success_date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.success_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_SUCCESS_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.google.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -1863,15 +1670,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.google.attribute.LAST_SUCCESS_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("qualys_vmdr.asset_host_detection.metadata.google.attribute.last.success_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.google.attribute.LAST_SUCCESS_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.google.attribute.LAST_SUCCESS_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.google.attribute.last.success_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -1911,85 +1720,27 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.google.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.google.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_ERROR_DATE") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_ERROR_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.error.date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_ERROR_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.error.date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_ERROR_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.google.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2009,15 +1760,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.google.attribute.LAST_ERROR_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("qualys_vmdr.asset_host_detection.metadata.google.attribute.last.error.date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.google.attribute.LAST_ERROR_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.google.attribute.LAST_ERROR_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.google.attribute.last.error.date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2187,85 +1940,28 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.azure.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.azure.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_SUCCESS_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.success_date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.success_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_SUCCESS_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.azure.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2285,15 +1981,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.azure.attribute.LAST_SUCCESS_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("qualys_vmdr.asset_host_detection.metadata.azure.attribute.last.success_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.azure.attribute.LAST_SUCCESS_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.azure.attribute.LAST_SUCCESS_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.azure.attribute.last.success_date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2333,85 +2031,27 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.azure.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.azure.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_ERROR_DATE") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_ERROR_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.error.date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_ERROR_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.error.date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_ERROR_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.azure.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2431,18 +2071,17 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.azure.attribute.LAST_ERROR_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.metadata.azure.attribute.last.error.date",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.azure.attribute.LAST_ERROR_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.azure.attribute.LAST_ERROR_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.azure.attribute.last.error.date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2606,96 +2245,34 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event
             .get("qualys_vmdr.asset_host_detection.metadata.alicloud.attribute")
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.alicloud.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_SUCCESS_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.success_date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.success_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_SUCCESS_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2715,15 +2292,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.LAST_SUCCESS_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.last.success_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.LAST_SUCCESS_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.LAST_SUCCESS_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.last.success_date", parsed)?;
             }
             Ok(())
         })() {
@@ -2763,85 +2339,27 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.metadata.alicloud.attribute")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_ERROR_DATE") {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_ERROR_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last.error.date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_ERROR_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last.error.date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_ERROR_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -2861,15 +2379,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.LAST_ERROR_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.last.error.date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.LAST_ERROR_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.LAST_ERROR_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.metadata.alicloud.attribute.last.error.date",
+                    parsed,
+                )?;
             }
             Ok(())
         })() {
@@ -2983,85 +2503,28 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             .is_some_and(|v| v.is_array())
     };
     if _cond {
-        {
-            // A foreach walks a LIST or an OBJECT: over an object Elastic
-            // binds `_ingest._key` per entry, which is what a target of
-            // `<field>.{{{_ingest._key}}}` reads.
-            let subject = event
-                .get("qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag")
-                .cloned();
-            let keyed = matches!(subject, Some(Value::Object(_)));
-            let entries: Vec<(Option<String>, Value)> = match subject {
-                Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                Some(Value::Object(fields)) => {
-                    fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                }
-                _ => Vec::new(),
-            };
-            if !entries.is_empty() {
-                // A NESTED loop borrows the same slots, so the enclosing
-                // entry is saved and put back afterwards.
-                let enclosing = event.get("_ingest._value").cloned();
-                let enclosing_key = event.get("_ingest._key").cloned();
-                let mut list = Vec::with_capacity(entries.len());
-                let mut fields = Map::new();
-                for (key, item) in entries {
-                    if let Some(key) = key.as_deref() {
-                        event.set("_ingest._key", Value::String(key.to_string()))?;
+        foreach_array(
+            event,
+            "qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag",
+            |event| {
+                // ignore_failure: true
+                let _ = (|| -> Result<()> {
+                    if let Some(date_str) = event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
+                    {
+                        let parsed = parse_date_or_error(
+                            "_ingest._value.LAST_SUCCESS_DATE",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("_ingest._value.last_success_date", parsed)?;
                     }
-                    event.set("_ingest._value", item)?;
-                    // ignore_failure: true
-                    let _ = (|| -> Result<()> {
-                        if let Some(date_str) =
-                            event.get_as_string("_ingest._value.LAST_SUCCESS_DATE")
-                        {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                Some(parsed) => {
-                                    event.set("_ingest._value.last_success_date", parsed)?
-                                }
-                                None => {
-                                    return Err(TransformError::ParseError {
-                                        path: "_ingest._value.LAST_SUCCESS_DATE".into(),
-                                        message: format!("unable to parse date [{date_str}]"),
-                                    });
-                                }
-                            }
-                        }
-                        Ok(())
-                    })();
-                    let left = event.remove("_ingest._value");
-                    match key {
-                        // An entry the body renamed AWAY is gone from the
-                        // object, which is how a foreach lifts fields up.
-                        Some(key) => {
-                            if let Some(value) = left {
-                                fields.insert(key, value);
-                            }
-                        }
-                        None => list.push(left.unwrap_or(Value::Null)),
-                    }
-                }
-                match enclosing {
-                    Some(previous) => {
-                        event.set("_ingest._value", previous)?;
-                    }
-                    None => {
-                        event.remove("_ingest");
-                    }
-                }
-                if let Some(previous) = enclosing_key {
-                    event.set("_ingest._key", previous)?;
-                }
-                event.set(
-                    "qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag",
-                    if keyed {
-                        Value::Object(fields)
-                    } else {
-                        Value::Array(list)
-                    },
-                )?;
-            }
-        }
+                    Ok(())
+                })();
+                Ok(())
+            },
+        )?;
     }
 
     let _cond = {
@@ -3081,15 +2544,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag.LAST_SUCCESS_DATE",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag.last_success_date", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag.LAST_SUCCESS_DATE".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag.LAST_SUCCESS_DATE",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("qualys_vmdr.asset_host_detection.cloud_provider_tags.cloud_tag.last_success_date", parsed)?;
             }
             Ok(())
         })() {
@@ -3551,6 +3013,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = { event.has_value("qualys_vmdr.asset_host_detection.vulnerability.results") };
     if _cond {
         // on_failure: 1 handler(s)
@@ -3730,18 +3197,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.vulnerability.FIRST_FOUND_DATETIME",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.vulnerability.first_found_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.vulnerability.FIRST_FOUND_DATETIME".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.vulnerability.FIRST_FOUND_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.vulnerability.first_found_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -3756,18 +3222,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.vulnerability.FIRST_REOPENED_DATETIME",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.vulnerability.first_reopened_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.vulnerability.FIRST_REOPENED_DATETIME".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.vulnerability.FIRST_REOPENED_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.vulnerability.first_reopened_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -3781,20 +3246,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("qualys_vmdr.asset_host_detection.vulnerability.LAST_FOUND_DATETIME")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.vulnerability.last_found_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "qualys_vmdr.asset_host_detection.vulnerability.LAST_FOUND_DATETIME"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.vulnerability.LAST_FOUND_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.vulnerability.last_found_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -3805,20 +3267,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Some(date_str) = event
             .get_as_string("qualys_vmdr.asset_host_detection.vulnerability.LAST_REOPENED_DATETIME")
         {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.last_reopened_datetime",
-                    parsed,
-                )?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path:
-                            "qualys_vmdr.asset_host_detection.vulnerability.LAST_REOPENED_DATETIME"
-                                .into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "qualys_vmdr.asset_host_detection.vulnerability.LAST_REOPENED_DATETIME",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set(
+                "qualys_vmdr.asset_host_detection.vulnerability.last_reopened_datetime",
+                parsed,
+            )?;
         }
         Ok(())
     })();
@@ -3828,20 +3287,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         if let Some(date_str) = event
             .get_as_string("qualys_vmdr.asset_host_detection.vulnerability.LAST_PROCESSED_DATETIME")
         {
-            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set(
-                    "qualys_vmdr.asset_host_detection.vulnerability.last_processed_datetime",
-                    parsed,
-                )?,
-                None => {
-                    return Err(TransformError::ParseError {
-                        path:
-                            "qualys_vmdr.asset_host_detection.vulnerability.LAST_PROCESSED_DATETIME"
-                                .into(),
-                        message: format!("unable to parse date [{date_str}]"),
-                    });
-                }
-            }
+            let parsed = parse_date_or_error(
+                "qualys_vmdr.asset_host_detection.vulnerability.LAST_PROCESSED_DATETIME",
+                &date_str,
+                &["ISO8601"],
+                None,
+                None,
+            )?;
+            event.set(
+                "qualys_vmdr.asset_host_detection.vulnerability.last_processed_datetime",
+                parsed,
+            )?;
         }
         Ok(())
     })();
@@ -3854,20 +3310,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("qualys_vmdr.asset_host_detection.vulnerability.LAST_TEST_DATETIME")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.vulnerability.last_test_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "qualys_vmdr.asset_host_detection.vulnerability.LAST_TEST_DATETIME"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.vulnerability.LAST_TEST_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.vulnerability.last_test_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -3881,18 +3334,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event.get_as_string(
                 "qualys_vmdr.asset_host_detection.vulnerability.LAST_UPDATE_DATETIME",
             ) {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.vulnerability.last_update_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                                path: "qualys_vmdr.asset_host_detection.vulnerability.LAST_UPDATE_DATETIME".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.vulnerability.LAST_UPDATE_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.vulnerability.last_update_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -3906,20 +3358,17 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) = event
                 .get_as_string("qualys_vmdr.asset_host_detection.vulnerability.LAST_FIXED_DATETIME")
             {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "qualys_vmdr.asset_host_detection.vulnerability.last_fixed_datetime",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path:
-                                "qualys_vmdr.asset_host_detection.vulnerability.LAST_FIXED_DATETIME"
-                                    .into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "qualys_vmdr.asset_host_detection.vulnerability.LAST_FIXED_DATETIME",
+                    &date_str,
+                    &["ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "qualys_vmdr.asset_host_detection.vulnerability.last_fixed_datetime",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -4298,11 +3747,6 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     let _cond = {
         event.has_value("json.KNOWLEDGE_BASE") && event.get("json.KNOWLEDGE_BASE").is_some_and(|v| match v { serde_json::Value::Array(a) => a.len(), serde_json::Value::Object(o) => o.len(), serde_json::Value::String(s) => s.chars().count(), _ => 0 } > 0)
     };
@@ -5219,15 +4663,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("qualys_vmdr.asset_host_detection.knowledge_base.LAST_SERVICE_MODIFICATION_DATETIME") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("qualys_vmdr.asset_host_detection.knowledge_base.last.service_modification_datetime", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "qualys_vmdr.asset_host_detection.knowledge_base.LAST_SERVICE_MODIFICATION_DATETIME".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error("qualys_vmdr.asset_host_detection.knowledge_base.LAST_SERVICE_MODIFICATION_DATETIME", &date_str, &["ISO8601"], None, None)?;
+                event.set("qualys_vmdr.asset_host_detection.knowledge_base.last.service_modification_datetime", parsed)?;
                 }
                 Ok(())
             })() {
@@ -5276,15 +4713,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) = event.get_as_string(
                     "qualys_vmdr.asset_host_detection.knowledge_base.LAST_CUSTOMIZATION.DATETIME",
                 ) {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("qualys_vmdr.asset_host_detection.knowledge_base.last.customization.datetime", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "qualys_vmdr.asset_host_detection.knowledge_base.LAST_CUSTOMIZATION.DATETIME".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                    let parsed = parse_date_or_error(
+                        "qualys_vmdr.asset_host_detection.knowledge_base.LAST_CUSTOMIZATION.DATETIME",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("qualys_vmdr.asset_host_detection.knowledge_base.last.customization.datetime", parsed)?;
                 }
                 Ok(())
             })() {
@@ -5340,18 +4776,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) = event.get_as_string(
                     "qualys_vmdr.asset_host_detection.knowledge_base.PUBLISHED_DATETIME",
                 ) {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set(
-                            "qualys_vmdr.asset_host_detection.knowledge_base.published_datetime",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                path: "qualys_vmdr.asset_host_detection.knowledge_base.PUBLISHED_DATETIME".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "qualys_vmdr.asset_host_detection.knowledge_base.PUBLISHED_DATETIME",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "qualys_vmdr.asset_host_detection.knowledge_base.published_datetime",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -5399,18 +4834,17 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 if let Some(date_str) = event.get_as_string(
                     "qualys_vmdr.asset_host_detection.knowledge_base.PATCH_PUBLISHED_DATE",
                 ) {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set(
-                            "qualys_vmdr.asset_host_detection.knowledge_base.patch_published_date",
-                            parsed,
-                        )?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                path: "qualys_vmdr.asset_host_detection.knowledge_base.PATCH_PUBLISHED_DATE".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "qualys_vmdr.asset_host_detection.knowledge_base.PATCH_PUBLISHED_DATE",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set(
+                        "qualys_vmdr.asset_host_detection.knowledge_base.patch_published_date",
+                        parsed,
+                    )?;
                 }
                 Ok(())
             })() {
@@ -5469,15 +4903,8 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             // on_failure: 1 handler(s)
             if let Err(err) = (|| -> Result<()> {
                 if let Some(date_str) = event.get_as_string("qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info.CHANGE_DATE") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info.change_date", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info.CHANGE_DATE".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                let parsed = parse_date_or_error("qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info.CHANGE_DATE", &date_str, &["ISO8601"], None, None)?;
+                event.set("qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info.change_date", parsed)?;
                 }
                 Ok(())
             })() {
@@ -5536,85 +4963,27 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
                 .is_some_and(|v| v.is_array())
         };
         if _cond {
-            {
-                // A foreach walks a LIST or an OBJECT: over an object Elastic
-                // binds `_ingest._key` per entry, which is what a target of
-                // `<field>.{{{_ingest._key}}}` reads.
-                let subject = event
-                    .get("qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info")
-                    .cloned();
-                let keyed = matches!(subject, Some(Value::Object(_)));
-                let entries: Vec<(Option<String>, Value)> = match subject {
-                    Some(Value::Array(items)) => items.into_iter().map(|v| (None, v)).collect(),
-                    Some(Value::Object(fields)) => {
-                        fields.into_iter().map(|(k, v)| (Some(k), v)).collect()
-                    }
-                    _ => Vec::new(),
-                };
-                if !entries.is_empty() {
-                    // A NESTED loop borrows the same slots, so the enclosing
-                    // entry is saved and put back afterwards.
-                    let enclosing = event.get("_ingest._value").cloned();
-                    let enclosing_key = event.get("_ingest._key").cloned();
-                    let mut list = Vec::with_capacity(entries.len());
-                    let mut fields = Map::new();
-                    for (key, item) in entries {
-                        if let Some(key) = key.as_deref() {
-                            event.set("_ingest._key", Value::String(key.to_string()))?;
+            foreach_array(
+                event,
+                "qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info",
+                |event| {
+                    // ignore_failure: true
+                    let _ = (|| -> Result<()> {
+                        if let Some(date_str) = event.get_as_string("_ingest._value.CHANGE_DATE") {
+                            let parsed = parse_date_or_error(
+                                "_ingest._value.CHANGE_DATE",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("_ingest._value.change_date", parsed)?;
                         }
-                        event.set("_ingest._value", item)?;
-                        // ignore_failure: true
-                        let _ = (|| -> Result<()> {
-                            if let Some(date_str) =
-                                event.get_as_string("_ingest._value.CHANGE_DATE")
-                            {
-                                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                    Some(parsed) => {
-                                        event.set("_ingest._value.change_date", parsed)?
-                                    }
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                                            path: "_ingest._value.CHANGE_DATE".into(),
-                                            message: format!("unable to parse date [{date_str}]"),
-                                        });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })();
-                        let left = event.remove("_ingest._value");
-                        match key {
-                            // An entry the body renamed AWAY is gone from the
-                            // object, which is how a foreach lifts fields up.
-                            Some(key) => {
-                                if let Some(value) = left {
-                                    fields.insert(key, value);
-                                }
-                            }
-                            None => list.push(left.unwrap_or(Value::Null)),
-                        }
-                    }
-                    match enclosing {
-                        Some(previous) => {
-                            event.set("_ingest._value", previous)?;
-                        }
-                        None => {
-                            event.remove("_ingest");
-                        }
-                    }
-                    if let Some(previous) = enclosing_key {
-                        event.set("_ingest._key", previous)?;
-                    }
-                    event.set(
-                        "qualys_vmdr.asset_host_detection.knowledge_base.changelog_list.info",
-                        if keyed {
-                            Value::Object(fields)
-                        } else {
-                            Value::Array(list)
-                        },
-                    )?;
-                }
-            }
+                        Ok(())
+                    })();
+                    Ok(())
+                },
+            )?;
         }
         if event.has_value(
             "qualys_vmdr.asset_host_detection.knowledge_base.THREAT_INTELLIGENCE.THREAT_INTEL",

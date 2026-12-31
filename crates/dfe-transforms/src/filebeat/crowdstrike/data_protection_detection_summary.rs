@@ -368,17 +368,14 @@ impl Transform for DataProtectionDetectionSummary {
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("crowdstrike.event.EventTimestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                            Some(parsed) => {
-                                event.set("crowdstrike.event.EventTimestamp", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "crowdstrike.event.EventTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "crowdstrike.event.EventTimestamp",
+                            &date_str,
+                            &["UNIX"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set("crowdstrike.event.EventTimestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -419,15 +416,14 @@ impl Transform for DataProtectionDetectionSummary {
                     if let Some(date_str) =
                         event.get_as_string("crowdstrike.event.SessionStartTimestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "crowdstrike.event.SessionStartTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "crowdstrike.event.SessionStartTimestamp",
+                            &date_str,
+                            &["UNIX"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -471,15 +467,14 @@ impl Transform for DataProtectionDetectionSummary {
                     if let Some(date_str) =
                         event.get_as_string("crowdstrike.event.SessionEndTimestamp")
                     {
-                        match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                            Some(parsed) => event.set("event.end", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "crowdstrike.event.SessionEndTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "crowdstrike.event.SessionEndTimestamp",
+                            &date_str,
+                            &["UNIX"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set("event.end", parsed)?;
                     }
                     Ok(())
                 })() {

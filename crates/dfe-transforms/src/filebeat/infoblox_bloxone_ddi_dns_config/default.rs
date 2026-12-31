@@ -161,17 +161,9 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.created_at") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("infoblox_bloxone_ddi.dns_config.created_at", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.created_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.created_at", &date_str, &["ISO8601"], None, None)?;
+                event.set("infoblox_bloxone_ddi.dns_config.created_at", parsed)?;
             }
             Ok(())
         })() {
@@ -2179,11 +2171,6 @@ fn steps_1(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.inheritance_sources.gss_tsig_enabled.action") {
         event.rename(
             "json.inheritance_sources.gss_tsig_enabled.action",
@@ -2191,6 +2178,11 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("json.inheritance_sources.gss_tsig_enabled.display_name") {
         event.rename(
             "json.inheritance_sources.gss_tsig_enabled.display_name",
@@ -5204,17 +5196,9 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("json.updated_at") {
-                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("infoblox_bloxone_ddi.dns_config.updated_at", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.updated_at".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.updated_at", &date_str, &["ISO8601"], None, None)?;
+                event.set("infoblox_bloxone_ddi.dns_config.updated_at", parsed)?;
             }
             Ok(())
         })() {

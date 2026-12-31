@@ -98,15 +98,14 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "o365.metrics.teams.user.activity.user.detail.report_refresh_date",
                     ) {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd"], Some("UTC"), None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                path: "o365.metrics.teams.user.activity.user.detail.report_refresh_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "o365.metrics.teams.user.activity.user.detail.report_refresh_date",
+                            &date_str,
+                            &["yyyy-MM-dd"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -172,18 +171,17 @@ impl Transform for Default {
                     if let Some(date_str) = event.get_as_string(
                         "o365.metrics.teams.user.activity.user.detail.last_activity_date",
                     ) {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd"], Some("UTC"), None) {
-                            Some(parsed) => event.set(
-                                "o365.metrics.teams.user.activity.user.detail.last_activity_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                path: "o365.metrics.teams.user.activity.user.detail.last_activity_date".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "o365.metrics.teams.user.activity.user.detail.last_activity_date",
+                            &date_str,
+                            &["yyyy-MM-dd"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set(
+                            "o365.metrics.teams.user.activity.user.detail.last_activity_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -305,20 +303,17 @@ impl Transform for Default {
                     if let Some(date_str) = event
                         .get_as_string("o365.metrics.teams.user.activity.user.detail.deleted_date")
                     {
-                        match parse_date_out(&date_str, &["yyyy-MM-dd"], Some("UTC"), None) {
-                            Some(parsed) => event.set(
-                                "o365.metrics.teams.user.activity.user.detail.deleted_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path:
-                                        "o365.metrics.teams.user.activity.user.detail.deleted_date"
-                                            .into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "o365.metrics.teams.user.activity.user.detail.deleted_date",
+                            &date_str,
+                            &["yyyy-MM-dd"],
+                            Some("UTC"),
+                            None,
+                        )?;
+                        event.set(
+                            "o365.metrics.teams.user.activity.user.detail.deleted_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

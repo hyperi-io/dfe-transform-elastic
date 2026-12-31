@@ -796,17 +796,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.endTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => {
-                                event.set("imperva_cloud_waf.event.extensions.end_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.endTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.endTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("imperva_cloud_waf.event.extensions.end_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1370,16 +1367,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("cef.extensions.startTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("imperva_cloud_waf.event.extensions.start_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "cef.extensions.startTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "cef.extensions.startTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("imperva_cloud_waf.event.extensions.start_time", parsed)?;
                     }
                     Ok(())
                 })() {

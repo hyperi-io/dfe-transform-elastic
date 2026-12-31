@@ -67,15 +67,14 @@ impl Transform for RemoteResponseSessionEnd {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTimestamp") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.EndTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.EndTimestamp",
+                        &date_str,
+                        &["UNIX_MS"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 
@@ -87,15 +86,14 @@ impl Transform for RemoteResponseSessionEnd {
             };
             if _cond {
                 if let Some(date_str) = event.get_as_string("crowdstrike.event.EndTimestamp") {
-                    match parse_date_out(&date_str, &["UNIX"], Some("UTC"), None) {
-                        Some(parsed) => event.set("event.end", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "crowdstrike.event.EndTimestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "crowdstrike.event.EndTimestamp",
+                        &date_str,
+                        &["UNIX"],
+                        Some("UTC"),
+                        None,
+                    )?;
+                    event.set("event.end", parsed)?;
                 }
             }
 

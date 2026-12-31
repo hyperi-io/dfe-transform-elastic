@@ -120,15 +120,14 @@ impl Transform for Default {
             let _cond = { event.has_value("gitlab.production.time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("gitlab.production.time") {
-                    match parse_date_out(&date_str, &["yyyy-MM-dd'T'HH:mm:ss.SSSX"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "gitlab.production.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "gitlab.production.time",
+                        &date_str,
+                        &["yyyy-MM-dd'T'HH:mm:ss.SSSX"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

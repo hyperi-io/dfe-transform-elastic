@@ -781,7 +781,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.eventtime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.eventtime",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -791,17 +792,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("zscaler_zia.endpoint_dlp.event_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.eventtime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("zscaler_zia.endpoint_dlp.event_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -848,7 +840,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.feedtime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.feedtime",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -858,17 +851,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("zscaler_zia.endpoint_dlp.feed_time", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.feedtime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("zscaler_zia.endpoint_dlp.feed_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -1466,7 +1450,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.datetime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.datetime",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -1476,15 +1461,8 @@ impl Transform for Default {
                             ],
                             event.get_str("event.timezone"),
                             None,
-                        ) {
-                            Some(parsed) => event.set("zscaler_zia.endpoint_dlp.time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.datetime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("zscaler_zia.endpoint_dlp.time", parsed)?;
                     }
                     Ok(())
                 })() {

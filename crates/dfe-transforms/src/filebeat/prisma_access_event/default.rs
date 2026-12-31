@@ -4039,15 +4039,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.endTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.end_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.endTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.endTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.end_time", parsed)?;
             }
             Ok(())
         })() {
@@ -4912,15 +4911,14 @@ fn steps_2(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSGatewayLogoutTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.gateway.logout_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSGatewayLogoutTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSGatewayLogoutTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.gateway.logout_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7738,17 +7736,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSLastHIPReportTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_access.event.last.hip_report_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSLastHIPReportTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSLastHIPReportTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.last.hip_report_time", parsed)?;
             }
             Ok(())
         })() {
@@ -7793,15 +7788,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSLastLogoutTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.last.logout_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSLastLogoutTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSLastLogoutTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.last.logout_time", parsed)?;
             }
             Ok(())
         })() {
@@ -8123,20 +8117,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSEventTime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSEventTime",
                     &date_str,
                     &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSEventTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
             Ok(())
         })() {
@@ -8181,20 +8169,14 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSEventTime") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSEventTime",
                     &date_str,
                     &["MMM dd yyyy HH:mm:ss", "ISO8601"],
                     event.get_str("event.timezone"),
                     None,
-                ) {
-                    Some(parsed) => event.set("prisma_access.event.data.time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSEventTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("prisma_access.event.data.time", parsed)?;
             }
             Ok(())
         })() {
@@ -8407,11 +8389,6 @@ fn steps_3(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSMappingTimeout") {
@@ -8458,6 +8435,11 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         }
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSMemoryUsage") {
@@ -9759,15 +9741,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSParentStartTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.parent.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSParentStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSParentStartTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.parent.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -9812,15 +9793,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSParentStarttime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.parent.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSParentStarttime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSParentStarttime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.parent.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -10036,17 +10016,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.flexDate1") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_access.event.portal.last_connect_time", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.flexDate1".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.flexDate1",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.portal.last_connect_time", parsed)?;
             }
             Ok(())
         })() {
@@ -11022,15 +10999,14 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.deviceReceiptTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.device.receipt_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.deviceReceiptTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.deviceReceiptTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.device.receipt_time", parsed)?;
             }
             Ok(())
         })() {
@@ -11157,11 +11133,6 @@ fn steps_4(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSSanctionedStateofApp") {
@@ -11263,6 +11234,11 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     // on_failure: 1 handler(s)
     if let Err(err) = (|| -> Result<()> {
         if event.has_value("cef.extensions.PanOSSccpCallingSSN") {
@@ -11669,15 +11645,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSSessionStartTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.session.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSSessionStartTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSSessionStartTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.session.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -12918,15 +12893,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.startTime") {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("prisma_access.event.start_time", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.startTime".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.startTime",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.start_time", parsed)?;
             }
             Ok(())
         })() {
@@ -13046,17 +13020,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cef.extensions.PanOSTimeGeneratedHighResolution")
             {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_access.event.time.generated_high_resolution", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSTimeGeneratedHighResolution".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSTimeGeneratedHighResolution",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.time.generated_high_resolution", parsed)?;
             }
             Ok(())
         })() {
@@ -13101,20 +13072,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSTimeNotAfter") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSTimeNotAfter",
                     &date_str,
                     &["MMM dd yyyy HH:mm:ss", "ISO8601", "UNIX", "UNIX_MS"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("prisma_access.event.time.not_after", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSTimeNotAfter".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("prisma_access.event.time.not_after", parsed)?;
             }
             Ok(())
         })() {
@@ -13167,20 +13132,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         // on_failure: 1 handler(s)
         if let Err(err) = (|| -> Result<()> {
             if let Some(date_str) = event.get_as_string("cef.extensions.PanOSTimeNotBefore") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSTimeNotBefore",
                     &date_str,
                     &["MMM dd yyyy HH:mm:ss", "ISO8601", "UNIX", "UNIX_MS"],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("prisma_access.event.time.not_before", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSTimeNotBefore".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("prisma_access.event.time.not_before", parsed)?;
             }
             Ok(())
         })() {
@@ -13235,17 +13194,14 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cef.extensions.PanOSTimeReceivedManagementPlane")
             {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => {
-                        event.set("prisma_access.event.time.received_management_plane", parsed)?
-                    }
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSTimeReceivedManagementPlane".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSTimeReceivedManagementPlane",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("prisma_access.event.time.received_management_plane", parsed)?;
             }
             Ok(())
         })() {
@@ -13292,18 +13248,17 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
             if let Some(date_str) =
                 event.get_as_string("cef.extensions.PanOSTimestampDeviceIdentification")
             {
-                match parse_date_out(&date_str, &["MMM dd yyyy HH:mm:ss", "ISO8601"], None, None) {
-                    Some(parsed) => event.set(
-                        "prisma_access.event.timestamp_device_identification",
-                        parsed,
-                    )?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "cef.extensions.PanOSTimestampDeviceIdentification".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "cef.extensions.PanOSTimestampDeviceIdentification",
+                    &date_str,
+                    &["MMM dd yyyy HH:mm:ss", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set(
+                    "prisma_access.event.timestamp_device_identification",
+                    parsed,
+                )?;
             }
             Ok(())
         })();
@@ -13966,11 +13921,6 @@ fn steps_5(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
-    *ran_to_end = true;
-    Ok(TransformResult::Continue)
-}
-
-fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("cef.extensions.PanOSType") {
         event.rename("cef.extensions.PanOSType", "prisma_access.event.type")?;
     }
@@ -14147,6 +14097,11 @@ fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<Tran
         )?;
     }
 
+    *ran_to_end = true;
+    Ok(TransformResult::Continue)
+}
+
+fn steps_6(event: &mut dfe_runtime::Event, ran_to_end: &mut bool) -> Result<TransformResult> {
     if event.has_value("cef.extensions.PanOSUsername") {
         event.rename(
             "cef.extensions.PanOSUsername",

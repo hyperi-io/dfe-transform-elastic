@@ -264,15 +264,14 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("zeek.kerberos.ts") {
-                match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "zeek.kerberos.ts".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed = parse_date_or_error(
+                    "zeek.kerberos.ts",
+                    &date_str,
+                    &["UNIX", "ISO8601"],
+                    None,
+                    None,
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             event.remove("zeek.kerberos.ts");
@@ -303,30 +302,28 @@ impl Transform for Default {
             let _cond = { event.has_value("zeek.kerberos.valid.until") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.kerberos.valid.until") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.kerberos.valid.until", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.kerberos.valid.until".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.kerberos.valid.until",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.kerberos.valid.until", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("zeek.kerberos.valid.from") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("zeek.kerberos.valid.from") {
-                    match parse_date_out(&date_str, &["UNIX", "ISO8601"], None, None) {
-                        Some(parsed) => event.set("zeek.kerberos.valid.from", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "zeek.kerberos.valid.from".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "zeek.kerberos.valid.from",
+                        &date_str,
+                        &["UNIX", "ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("zeek.kerberos.valid.from", parsed)?;
                 }
             }
 

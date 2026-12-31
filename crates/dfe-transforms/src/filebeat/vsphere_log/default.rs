@@ -105,7 +105,8 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("_tmp.timestamp") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "_tmp.timestamp",
                     &date_str,
                     &[
                         "ISO8601",
@@ -119,15 +120,8 @@ impl Transform for Default {
                     ],
                     None,
                     None,
-                ) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "_tmp.timestamp".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("@timestamp", parsed)?;
             }
 
             let _cond = { event.get_str("process.name") == Some("dnsmasq") };
@@ -702,20 +696,14 @@ impl Transform for Default {
                 let _cond = { event.has_value("event.start") };
                 if _cond {
                     if let Some(date_str) = event.get_as_string("event.start") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "event.start",
                             &date_str,
                             &["EEEE, dd MMMM, yyyy hh:mm:ss a"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("event.start", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "event.start".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("event.start", parsed)?;
                     }
                 }
                 let _cond = { event.has_value("event.end") && event.has_value("event.start") };

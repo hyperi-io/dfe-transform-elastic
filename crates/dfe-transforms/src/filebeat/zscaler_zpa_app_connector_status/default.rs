@@ -45,7 +45,8 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.LogTimestamp") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.LogTimestamp",
                             &date_str,
                             &[
                                 "E MMM dd HH:mm:ss yyyy",
@@ -54,15 +55,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.LogTimestamp".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -411,18 +405,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampAuthentication") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.app_connector_status.timestamp.authentication",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampAuthentication".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampAuthentication",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.app_connector_status.timestamp.authentication",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -454,18 +447,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.TimestampUnAuthentication") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.app_connector_status.timestamp.unauthentication",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.TimestampUnAuthentication".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.TimestampUnAuthentication",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.app_connector_status.timestamp.unauthentication",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -566,16 +558,14 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.HostStartTime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event
-                                .set("zscaler_zpa.app_connector_status.host_start_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.HostStartTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.HostStartTime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("zscaler_zpa.app_connector_status.host_start_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -608,18 +598,17 @@ impl Transform for Default {
                 // on_failure: 2 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.ConnectorStartTime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set(
-                                "zscaler_zpa.app_connector_status.connector_start_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.ConnectorStartTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.ConnectorStartTime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "zscaler_zpa.app_connector_status.connector_start_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

@@ -73,15 +73,14 @@ impl Transform for Default {
             let _cond = { event.has_value("kubernetes.audit.aks_metadata.time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("kubernetes.audit.aks_metadata.time") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "kubernetes.audit.aks_metadata.time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "kubernetes.audit.aks_metadata.time",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

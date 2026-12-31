@@ -739,16 +739,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.attributes.lastUpdate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("trellix_epo_cloud.device.attributes.last_update", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.attributes.lastUpdate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.attributes.lastUpdate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("trellix_epo_cloud.device.attributes.last_update", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -867,18 +865,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.attributes.nodeCreatedDate") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "trellix_epo_cloud.device.attributes.node.created_date",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.attributes.nodeCreatedDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.attributes.nodeCreatedDate",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "trellix_epo_cloud.device.attributes.node.created_date",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -1089,18 +1086,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.attributes.systemBootTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event.set(
-                                "trellix_epo_cloud.device.attributes.system.boot_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.attributes.systemBootTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.attributes.systemBootTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set(
+                            "trellix_epo_cloud.device.attributes.system.boot_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {

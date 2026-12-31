@@ -311,7 +311,8 @@ impl Transform for Default {
                 )?;
             }
             if let Some(date_str) = event.get_as_string("tychon.vulnerability.due_date") {
-                match parse_date_out(
+                let parsed = parse_date_or_error(
+                    "tychon.vulnerability.due_date",
                     &date_str,
                     &[
                         "strict_date_optional_time",
@@ -321,15 +322,8 @@ impl Transform for Default {
                     ],
                     None,
                     Some("yyyy-MM-dd'T'HH:mm:ss.SSSXXX"),
-                ) {
-                    Some(parsed) => event.set("tychon.vulnerability.due_date", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "tychon.vulnerability.due_date".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                )?;
+                event.set("tychon.vulnerability.due_date", parsed)?;
             }
             let _cond = { !event.has_value("tychon.vulnerability.score.base") };
             if _cond {

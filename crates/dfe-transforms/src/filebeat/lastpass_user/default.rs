@@ -44,7 +44,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.created") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.created",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -54,15 +55,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("lastpass.user.created", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.created".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("lastpass.user.created", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -288,7 +282,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.last_login") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.last_login",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -298,15 +293,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set("lastpass.user.last_login", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.last_login".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("lastpass.user.last_login", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -337,7 +325,8 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.last_pw_change") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.last_pw_change",
                             &date_str,
                             &[
                                 "ISO8601",
@@ -347,17 +336,8 @@ impl Transform for Default {
                             ],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("lastpass.user.last_password_change", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.last_pw_change".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("lastpass.user.last_password_change", parsed)?;
                     }
                     Ok(())
                 })() {

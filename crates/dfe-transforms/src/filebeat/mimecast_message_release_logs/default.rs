@@ -55,20 +55,14 @@ impl Transform for Default {
             let _cond = { event.has_value("mimecast.released") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("mimecast.released") {
-                    match parse_date_out(
+                    let parsed = parse_date_or_error(
+                        "mimecast.released",
                         &date_str,
                         &["yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd'T'HH:mm:ssZZZZZ"],
                         Some("UTC"),
                         None,
-                    ) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "mimecast.released".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    )?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 

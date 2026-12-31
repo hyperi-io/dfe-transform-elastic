@@ -57,15 +57,9 @@ impl Transform for Default {
             }
 
             if let Some(date_str) = event.get_as_string("json.when") {
-                match parse_date_out(&date_str, &["ISO8601"], Some("UTC"), None) {
-                    Some(parsed) => event.set("@timestamp", parsed)?,
-                    None => {
-                        return Err(TransformError::ParseError {
-                            path: "json.when".into(),
-                            message: format!("unable to parse date [{date_str}]"),
-                        });
-                    }
-                }
+                let parsed =
+                    parse_date_or_error("json.when", &date_str, &["ISO8601"], Some("UTC"), None)?;
+                event.set("@timestamp", parsed)?;
             }
 
             if event.has_value("json.action.type") {

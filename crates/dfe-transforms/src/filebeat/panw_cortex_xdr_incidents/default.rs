@@ -73,45 +73,42 @@ impl Transform for Default {
             let _cond = { event.has_value("panw_cortex.xdr.creation_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.creation_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("panw_cortex.xdr.creation_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.creation_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.creation_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.creation_time", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("panw_cortex.xdr.resolved_timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.resolved_timestamp") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("panw_cortex.xdr.resolved_timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.resolved_timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.resolved_timestamp",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.resolved_timestamp", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("panw_cortex.xdr.modification_time") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("panw_cortex.xdr.modification_time") {
-                    match parse_date_out(&date_str, &["UNIX_MS"], None, None) {
-                        Some(parsed) => event.set("panw_cortex.xdr.modification_time", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "panw_cortex.xdr.modification_time".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "panw_cortex.xdr.modification_time",
+                        &date_str,
+                        &["UNIX_MS"],
+                        None,
+                        None,
+                    )?;
+                    event.set("panw_cortex.xdr.modification_time", parsed)?;
                 }
             }
 

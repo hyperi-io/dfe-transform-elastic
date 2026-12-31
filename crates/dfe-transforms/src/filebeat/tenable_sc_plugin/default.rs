@@ -52,15 +52,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.modifiedTime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("@timestamp", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.modifiedTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.modifiedTime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("@timestamp", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -555,17 +554,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.pluginPubDate") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("tenable_sc.plugin.plugin_pub_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.pluginPubDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.pluginPubDate",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tenable_sc.plugin.plugin_pub_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -614,17 +610,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.pluginModDate") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("tenable_sc.plugin.plugin_mod_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.pluginModDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.pluginModDate",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tenable_sc.plugin.plugin_mod_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -673,17 +666,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.patchPubDate") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("tenable_sc.plugin.patch_pub_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.patchPubDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.patchPubDate",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tenable_sc.plugin.patch_pub_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -732,17 +722,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.patchModDate") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => {
-                                event.set("tenable_sc.plugin.patch_mod_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.patchModDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.patchModDate",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tenable_sc.plugin.patch_mod_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -791,15 +778,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.vulnPubDate") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("tenable_sc.plugin.vuln_pub_date", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.vulnPubDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.vulnPubDate",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tenable_sc.plugin.vuln_pub_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -827,15 +813,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.modifiedTime") {
-                        match parse_date_out(&date_str, &["UNIX"], None, None) {
-                            Some(parsed) => event.set("tenable_sc.plugin.modified_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.modifiedTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.modifiedTime",
+                            &date_str,
+                            &["UNIX"],
+                            None,
+                            None,
+                        )?;
+                        event.set("tenable_sc.plugin.modified_time", parsed)?;
                     }
                     Ok(())
                 })() {

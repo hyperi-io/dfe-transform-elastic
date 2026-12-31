@@ -736,21 +736,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.Summary.StartTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.Summary.StartTime",
                             &date_str,
                             &["MMM dd, yyyy hh:mm:ss a", "MMM d, yyyy h:m:s a", "UNIX"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event
-                                .set("zscaler_zia.sandbox_report.summary.start_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.Summary.StartTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("zscaler_zia.sandbox_report.summary.start_time", parsed)?;
                     }
                     Ok(())
                 })() {

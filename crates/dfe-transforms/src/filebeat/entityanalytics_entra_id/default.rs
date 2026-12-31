@@ -221,15 +221,14 @@ impl Transform for Default {
                         if let Some(date_str) = event.get_as_string(
                             "entityanalytics_entra_id.device.approximate_last_sign_in_date_time",
                         ) {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("entityanalytics_entra_id.device.approximate_last_sign_in_date_time", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "entityanalytics_entra_id.device.approximate_last_sign_in_date_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                            let parsed = parse_date_or_error(
+                                "entityanalytics_entra_id.device.approximate_last_sign_in_date_time",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("entityanalytics_entra_id.device.approximate_last_sign_in_date_time", parsed)?;
                         }
                         Ok(())
                     })() {
@@ -288,15 +287,17 @@ impl Transform for Default {
                         if let Some(date_str) = event.get_as_string(
                             "entityanalytics_entra_id.device.compliance_expiration_date_time",
                         ) {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("entityanalytics_entra_id.device.compliance_expiration_date_time", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "entityanalytics_entra_id.device.compliance_expiration_date_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                            let parsed = parse_date_or_error(
+                                "entityanalytics_entra_id.device.compliance_expiration_date_time",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set(
+                                "entityanalytics_entra_id.device.compliance_expiration_date_time",
+                                parsed,
+                            )?;
                         }
                         Ok(())
                     })() {
@@ -575,15 +576,17 @@ impl Transform for Default {
                         if let Some(date_str) = event.get_as_string(
                             "entityanalytics_entra_id.device.on_premises_last_sync_date_time",
                         ) {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("entityanalytics_entra_id.device.on_premises_last_sync_date_time", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "entityanalytics_entra_id.device.on_premises_last_sync_date_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                            let parsed = parse_date_or_error(
+                                "entityanalytics_entra_id.device.on_premises_last_sync_date_time",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set(
+                                "entityanalytics_entra_id.device.on_premises_last_sync_date_time",
+                                parsed,
+                            )?;
                         }
                         Ok(())
                     })() {
@@ -713,27 +716,24 @@ impl Transform for Default {
                 };
                 if _cond {
                     // on_failure: 2 handler(s)
-                    if let Err(err) =
-                        (|| -> Result<()> {
-                            if let Some(date_str) = event.get_as_string(
+                    if let Err(err) = (|| -> Result<()> {
+                        if let Some(date_str) = event
+                            .get_as_string("entityanalytics_entra_id.device.registration_date_time")
+                        {
+                            let parsed = parse_date_or_error(
                                 "entityanalytics_entra_id.device.registration_date_time",
-                            ) {
-                                match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                                    Some(parsed) => event.set(
-                                        "entityanalytics_entra_id.device.registration_date_time",
-                                        parsed,
-                                    )?,
-                                    None => {
-                                        return Err(TransformError::ParseError {
-                path: "entityanalytics_entra_id.device.registration_date_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                                    }
-                                }
-                            }
-                            Ok(())
-                        })()
-                    {
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set(
+                                "entityanalytics_entra_id.device.registration_date_time",
+                                parsed,
+                            )?;
+                        }
+                        Ok(())
+                    })() {
                         event.set("_ingest.on_failure_message", err.to_string())?;
                         event.set("_ingest.on_failure_processor_type", "date")?;
                         event.set(
@@ -1474,15 +1474,14 @@ impl Transform for Default {
                         if let Some(date_str) = event.get_as_string(
                             "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time",
                         ) {
-                            match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                Some(parsed) => event.set("entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time", parsed)?,
-                None => {
-                return Err(TransformError::ParseError {
-                path: "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time".into(),
-                message: format!("unable to parse date [{date_str}]"),
-                });
-                }
-                }
+                            let parsed = parse_date_or_error(
+                                "entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time",
+                                &date_str,
+                                &["ISO8601"],
+                                None,
+                                None,
+                            )?;
+                            event.set("entityanalytics_entra_id.user.sign_in_activity.last_sign_in_date_time", parsed)?;
                         }
                         Ok(())
                     })() {

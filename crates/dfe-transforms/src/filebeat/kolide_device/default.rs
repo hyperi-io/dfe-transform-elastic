@@ -77,15 +77,9 @@ impl Transform for Default {
             let _cond = { event.has_value("json.timestamp") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.timestamp") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("@timestamp", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.timestamp".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed =
+                        parse_date_or_error("json.timestamp", &date_str, &["ISO8601"], None, None)?;
+                    event.set("@timestamp", parsed)?;
                 }
             }
 
@@ -99,15 +93,14 @@ impl Transform for Default {
             let _cond = { event.has_value("json.registered_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.registered_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("event.start", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.registered_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.registered_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("event.start", parsed)?;
                 }
             }
 
@@ -339,60 +332,56 @@ impl Transform for Default {
             let _cond = { event.has_value("json.registered_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.registered_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("kolide.device.registered_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.registered_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.registered_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("kolide.device.registered_at", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("json.last_authenticated_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.last_authenticated_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("kolide.device.last_authenticated_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_authenticated_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_authenticated_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("kolide.device.last_authenticated_at", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("json.last_seen_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.last_seen_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("kolide.device.last_seen_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.last_seen_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.last_seen_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("kolide.device.last_seen_at", parsed)?;
                 }
             }
 
             let _cond = { event.has_value("json.will_block_at") };
             if _cond {
                 if let Some(date_str) = event.get_as_string("json.will_block_at") {
-                    match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                        Some(parsed) => event.set("kolide.device.will_block_at", parsed)?,
-                        None => {
-                            return Err(TransformError::ParseError {
-                                path: "json.will_block_at".into(),
-                                message: format!("unable to parse date [{date_str}]"),
-                            });
-                        }
-                    }
+                    let parsed = parse_date_or_error(
+                        "json.will_block_at",
+                        &date_str,
+                        &["ISO8601"],
+                        None,
+                        None,
+                    )?;
+                    event.set("kolide.device.will_block_at", parsed)?;
                 }
             }
 

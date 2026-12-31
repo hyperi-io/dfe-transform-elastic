@@ -249,22 +249,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.detectionDate") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.detectionDate",
                             &date_str,
                             &["strict_date_optional_time_nanos"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.application_risk.detection_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.detectionDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set("sentinel_one.application_risk.detection_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -391,17 +383,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.lastScanDate") {
-                        match parse_date_out(&date_str, &["date_optional_time"], None, None) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.application_risk.last_scan_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.lastScanDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.lastScanDate",
+                            &date_str,
+                            &["date_optional_time"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sentinel_one.application_risk.last_scan_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -495,17 +484,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.markedDate") {
-                        match parse_date_out(&date_str, &["date_optional_time"], None, None) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.application_risk.marked_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.markedDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.markedDate",
+                            &date_str,
+                            &["date_optional_time"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sentinel_one.application_risk.marked_date", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -554,23 +540,17 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.mitigationStatusChangeTime") {
-                        match parse_date_out(
+                        let parsed = parse_date_or_error(
+                            "json.mitigationStatusChangeTime",
                             &date_str,
                             &["ISO8601", "date_optional_time"],
                             None,
                             None,
-                        ) {
-                            Some(parsed) => event.set(
-                                "sentinel_one.application_risk.mitigation_status_change_time",
-                                parsed,
-                            )?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.mitigationStatusChangeTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        )?;
+                        event.set(
+                            "sentinel_one.application_risk.mitigation_status_change_time",
+                            parsed,
+                        )?;
                     }
                     Ok(())
                 })() {
@@ -705,17 +685,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.publishedDate") {
-                        match parse_date_out(&date_str, &["date_optional_time"], None, None) {
-                            Some(parsed) => {
-                                event.set("sentinel_one.application_risk.published_date", parsed)?
-                            }
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.publishedDate".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.publishedDate",
+                            &date_str,
+                            &["date_optional_time"],
+                            None,
+                            None,
+                        )?;
+                        event.set("sentinel_one.application_risk.published_date", parsed)?;
                     }
                     Ok(())
                 })() {

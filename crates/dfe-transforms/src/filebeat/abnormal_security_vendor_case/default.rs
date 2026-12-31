@@ -105,16 +105,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.lastModifiedTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("abnormal_security.vendor_case.last_modified_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.lastModifiedTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.lastModifiedTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("abnormal_security.vendor_case.last_modified_time", parsed)?;
                     }
                     Ok(())
                 })() {
@@ -156,16 +154,14 @@ impl Transform for Default {
                 // on_failure: 1 handler(s)
                 if let Err(err) = (|| -> Result<()> {
                     if let Some(date_str) = event.get_as_string("json.firstObservedTime") {
-                        match parse_date_out(&date_str, &["ISO8601"], None, None) {
-                            Some(parsed) => event
-                                .set("abnormal_security.vendor_case.first_observed_time", parsed)?,
-                            None => {
-                                return Err(TransformError::ParseError {
-                                    path: "json.firstObservedTime".into(),
-                                    message: format!("unable to parse date [{date_str}]"),
-                                });
-                            }
-                        }
+                        let parsed = parse_date_or_error(
+                            "json.firstObservedTime",
+                            &date_str,
+                            &["ISO8601"],
+                            None,
+                            None,
+                        )?;
+                        event.set("abnormal_security.vendor_case.first_observed_time", parsed)?;
                     }
                     Ok(())
                 })() {
