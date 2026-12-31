@@ -107,7 +107,7 @@ pub fn contract() -> DeploymentContract {
                 "dlq",
                 scalo::dlq::FileDlqConfig::default().path.to_string_lossy(),
             )
-            .size_limit("1Gi"),
+            .size_limit("2Gi"),
         ],
         termination_grace_seconds: 45,
         resources: ResourcesContract {
@@ -795,6 +795,28 @@ mod tests {
                 c.writable_paths
             );
         }
+    }
+
+    /// A rotation holds more than the dead-letter files' total for a moment, so
+    /// the volume's limit is above that total.
+    #[test]
+    fn the_dlq_volume_is_larger_than_its_files() {
+        use scalo::deployment::test_support::memory_quantity_bytes;
+
+        let c = contract();
+        let total = crate::config::default_dlq()
+            .file
+            .to_writer_config()
+            .write
+            .max_total_bytes
+            .expect("the files have a total limit");
+        let volume = c
+            .writable_paths
+            .iter()
+            .find(|w| w.name == "dlq")
+            .expect("a dlq volume");
+        let limit = memory_quantity_bytes(&volume.size_limit).expect("the volume has a limit");
+        assert!(limit > total, "{limit} against {total}");
     }
 
     /// The chart mounts a Secret under every declared name, so a name the
