@@ -39,6 +39,14 @@
       "group": "process"
     },
     {
+      "name": "process_max_fds",
+      "type": "gauge",
+      "description": "Most file descriptors the process may open",
+      "unit": "count",
+      "labels": [],
+      "group": "process"
+    },
+    {
       "name": "process_start_time_seconds",
       "type": "gauge",
       "description": "Start time of the process since unix epoch in seconds",
@@ -898,10 +906,11 @@
     {
       "name": "transport_message_too_large_total",
       "type": "counter",
-      "description": "Records over a sender's size ceiling, refused before sending or by the receiver",
+      "description": "Records over a sender's or receiver's size ceiling, and OTLP requests over a limit, named by reason",
       "unit": "",
       "labels": [
-        "transport"
+        "transport",
+        "reason"
       ],
       "group": "platform"
     },
