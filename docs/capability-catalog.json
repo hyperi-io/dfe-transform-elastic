@@ -6628,7 +6628,7 @@
         "type": "int",
         "required": false,
         "default": 16777216,
-        "description": "Ceiling on the bytes one fetch brings back, applied as librdkafka's fetch.max.bytes. The pod's memory limit has to cover this plus the parsed documents, which are several times larger."
+        "description": "Ceiling on the bytes one receive takes. The pod's memory limit has to cover this plus the parsed documents, which are several times larger."
       }
     ]
   },

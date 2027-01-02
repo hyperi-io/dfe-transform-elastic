@@ -344,7 +344,7 @@
             "default": 20000
           },
           "max_batch_bytes": {
-            "description": "Ceiling on the BYTES one receive may bring back, the inbound mirror of\n`sink.max_message_bytes`.\n\n`batch_size` bounds the record count and nothing bounds their size, so a\nproducer sending large records decides this service's memory. Applied\ntwice: as librdkafka's `fetch.max.bytes`, which the broker enforces per\nfetch, and as the byte budget every receive stops at, which the\nself-regulation governor can lower but never raise. The pod's memory\nlimit has to cover this plus the outbound records built from it.",
+            "description": "Ceiling on the BYTES one receive may bring back, the inbound mirror of\n`sink.max_message_bytes`.\n\n`batch_size` bounds the record count and nothing bounds their size, so a\nproducer sending large records decides this service's memory. Applied as\nthe byte budget every receive stops at, which the self-regulation\ngovernor can lower but never raise. The pod's memory limit has to cover\nthis plus the outbound records built from it.",
             "type": "integer",
             "format": "uint",
             "minimum": 0,
@@ -8051,7 +8051,7 @@
           "type": "int",
           "required": false,
           "default": 16777216,
-          "description": "Ceiling on the bytes one fetch brings back, applied as librdkafka's fetch.max.bytes. The pod's memory limit has to cover this plus the parsed documents, which are several times larger."
+          "description": "Ceiling on the bytes one receive takes. The pod's memory limit has to cover this plus the parsed documents, which are several times larger."
         }
       ]
     },
