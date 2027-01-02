@@ -576,6 +576,16 @@
       "group": "platform"
     },
     {
+      "name": "transport_producer_rebuilds_total",
+      "type": "counter",
+      "description": "Kafka producers rebuilt after a fatal error ended them, by transport",
+      "unit": "",
+      "labels": [
+        "transport"
+      ],
+      "group": "platform"
+    },
+    {
       "name": "transport_refusal_rebuilds_total",
       "type": "counter",
       "description": "Kafka clients rebuilt after a credential refusal, by transport",
