@@ -193,11 +193,10 @@ $defs:
           `sink.max_message_bytes`.
 
           `batch_size` bounds the record count and nothing bounds their size, so a
-          producer sending large records decides this service's memory. Applied
-          twice: as librdkafka's `fetch.max.bytes`, which the broker enforces per
-          fetch, and as the byte budget every receive stops at, which the
-          self-regulation governor can lower but never raise. The pod's memory
-          limit has to cover this plus the outbound records built from it.
+          producer sending large records decides this service's memory. Applied as
+          the byte budget every receive stops at, which the self-regulation
+          governor can lower but never raise. The pod's memory limit has to cover
+          this plus the outbound records built from it.
         type: integer
         format: uint
         minimum: 0

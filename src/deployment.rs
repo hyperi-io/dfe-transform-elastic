@@ -187,7 +187,7 @@ fn shipped_config() -> Config {
             // Batch-first default: amortises commit, allocation and SIMD setup.
             batch_size: 20_000,
             // The inbound mirror of `sink.max_message_bytes`: 20,000 records of
-            // unbounded size is unbounded memory, so the fetch is capped in
+            // unbounded size is unbounded memory, so one receive is capped in
             // bytes as well as in records.
             max_batch_bytes: crate::config::default_max_batch_bytes(),
             group_id: "dfe-transform-elastic".into(),
@@ -272,7 +272,7 @@ pub fn default_config_yaml() -> String {
 # for dfe-receiver's output, or `fetcher` for dfe-fetcher's. The transform is
 # the same for all of them, and every source takes all three.
 #
-# `source.max_batch_bytes` caps one inbound fetch, the way
+# `source.max_batch_bytes` caps the bytes one receive takes, the way
 # `sink.max_message_bytes` caps one outbound record. Raise the pod's memory
 # limit with it: the parsed documents are several times the raw bytes.
 #
@@ -354,10 +354,9 @@ fn capabilities() -> Vec<Capability> {
                 FieldSpec::int("source.max_batch_bytes")
                     .default_value(16_777_216)
                     .description(
-                        "Ceiling on the bytes one fetch brings back, applied as \
-                         librdkafka's fetch.max.bytes. The pod's memory limit has to \
-                         cover this plus the parsed documents, which are several times \
-                         larger.",
+                        "Ceiling on the bytes one receive takes. The pod's memory limit \
+                         has to cover this plus the parsed documents, which are several \
+                         times larger.",
                     ),
             ),
         Capability::new("enrichment", "geoip")

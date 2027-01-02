@@ -10,11 +10,10 @@
 
 use super::{Config, PIPELINE_MESSAGE_MAX_BYTES};
 
-/// The smallest inbound fetch budget librdkafka can honour here.
+/// The smallest byte budget a receive may have.
 const MIN_BATCH_BYTES: usize = 4 * 1024 * 1024;
 
-/// The largest inbound fetch budget, bounded by what `i32` can carry into
-/// librdkafka.
+/// The largest byte budget a receive may have.
 const MAX_BATCH_BYTES: usize = 256 * 1024 * 1024;
 
 /// The smallest per-record budget. Under it an ordinary event is oversize, so

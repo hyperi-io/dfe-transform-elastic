@@ -15,7 +15,7 @@
 # for dfe-receiver's output, or `fetcher` for dfe-fetcher's. The transform is
 # the same for all of them, and every source takes all three.
 #
-# `source.max_batch_bytes` caps one inbound fetch, the way
+# `source.max_batch_bytes` caps the bytes one receive takes, the way
 # `sink.max_message_bytes` caps one outbound record. Raise the pod's memory
 # limit with it: the parsed documents are several times the raw bytes.
 #

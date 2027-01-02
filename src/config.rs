@@ -456,11 +456,10 @@ pub struct SourceConfig {
     /// `sink.max_message_bytes`.
     ///
     /// `batch_size` bounds the record count and nothing bounds their size, so a
-    /// producer sending large records decides this service's memory. Applied
-    /// twice: as librdkafka's `fetch.max.bytes`, which the broker enforces per
-    /// fetch, and as the byte budget every receive stops at, which the
-    /// self-regulation governor can lower but never raise. The pod's memory
-    /// limit has to cover this plus the outbound records built from it.
+    /// producer sending large records decides this service's memory. Applied as
+    /// the byte budget every receive stops at, which the self-regulation
+    /// governor can lower but never raise. The pod's memory limit has to cover
+    /// this plus the outbound records built from it.
     #[serde(default = "default_max_batch_bytes")]
     pub max_batch_bytes: usize,
 
@@ -610,20 +609,17 @@ fn default_endpoint() -> String {
     "http://dfe-loader:6000".to_string()
 }
 
-/// Default ceiling on one inbound fetch.
+/// Default ceiling on the bytes of one receive.
 ///
 /// 16 MiB of raw payload parses into several times that as `IndexMap` trees, so
-/// this is what the pod's memory request is sized against. Below
-/// `MIN_BATCH_BYTES` the per-partition quarter of it falls under librdkafka's
-/// own `message.max.bytes` and a full-sized record can never be fetched.
+/// this is what the pod's memory request is sized against.
 #[must_use]
 pub const fn default_max_batch_bytes() -> usize {
     16 * 1024 * 1024
 }
 
 /// The largest record the producer will put on the wire: the brokers' and
-/// topics' `message.max.bytes`, the producer's, and the consumer's fetch all
-/// share it. It bounds `sink.max_message_bytes` for an operator whose brokers
+/// topics' `message.max.bytes` and the producer's share it. It bounds `sink.max_message_bytes` for an operator whose brokers
 /// carry more than the DFE record cap.
 ///
 /// scalo's `MESSAGE_MAX_BYTES`, restated because that constant only exists

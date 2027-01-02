@@ -1201,25 +1201,25 @@ fn check_credentials(kafka: &KafkaConfig) -> crate::Result<()> {
     Ok(())
 }
 
-/// The consumer, bounded by BYTES as well as by event count.
-///
-/// A receive capped by count alone lets 20,000 records of whatever size the
-/// producer chose take an unbounded amount of memory: the outbound side has
-/// always been bounded by bytes (`sink.max_message_bytes`) and the inbound side
-/// had no equivalent. `fetch.max.bytes` is where librdkafka enforces it, so the
-/// ceiling applies before the bytes are in the process rather than after.
+/// The most one fetch asks for. A larger record still arrives.
+#[cfg(feature = "kafka")]
+const FETCH_BYTES: i32 = 1_048_576;
+
+/// The consumer, set to fetch from Kafka in small blocks.
 #[cfg(feature = "kafka")]
 fn consumer_config(config: &Config) -> KafkaConfig {
-    let fetch_bytes = i32::try_from(config.source.max_batch_bytes).unwrap_or(i32::MAX);
-    // One partition must not be able to fill the whole fetch on its own.
-    let partition_bytes = fetch_bytes / 4;
-
     let defaults = transport_defaults(config);
-    // Sizing sets `fetch.max.bytes` unconditionally, so its 50 MiB default
-    // must be replaced here.
     let mut sizing = defaults.sizing.clone();
-    sizing.consumer.fetch_max_bytes = Some(fetch_bytes);
-    sizing.consumer.max_partition_fetch_bytes = Some(partition_bytes);
+    sizing.consumer.fetch_max_bytes = Some(FETCH_BYTES);
+    // librdkafka refuses a client whose `message.max.bytes` is over its `fetch.max.bytes`.
+    sizing.consumer_librdkafka.extend(
+        [
+            ("message.max.bytes", FETCH_BYTES.to_string()),
+            ("queued.max.messages.kbytes", "16384".to_string()),
+            ("fetch.queue.backoff.ms", "50".to_string()),
+        ]
+        .map(|(key, value)| (key.to_string(), value)),
+    );
 
     KafkaConfig {
         brokers: config.source.brokers.clone(),
@@ -1700,25 +1700,26 @@ mod tests {
             assert!(!transport_defaults(&config()).allow_insecure_transport);
         }
 
-        /// The inbound byte ceiling has to reach librdkafka, or `batch_size` is
-        /// still the only bound on how much memory one fetch can take.
-        #[test]
-        fn the_consumer_is_bounded_by_bytes_as_well_as_by_count() {
-            let mut c = config();
-            c.source.max_batch_bytes = 32 * 1024 * 1024;
-            let kc = consumer_config(&c);
-
-            assert_eq!(kc.sizing.consumer.fetch_max_bytes, Some(32 * 1024 * 1024));
-            // No single partition may fill the whole fetch.
-            assert_eq!(
-                kc.sizing.consumer.max_partition_fetch_bytes,
-                Some(8 * 1024 * 1024)
-            );
-            assert_eq!(
-                kc.sizing.resolved_consumer_map().get("fetch.max.bytes"),
-                Some(&(32 * 1024 * 1024).to_string()),
-                "the sizing map is what reaches librdkafka"
-            );
+        /// The receive budget leaves the fetch settings alone, and librdkafka builds a client from them.
+        #[tokio::test]
+        async fn the_consumer_fetches_in_small_blocks() {
+            for budget in [crate::config::default_max_batch_bytes(), 32 * 1024 * 1024] {
+                let mut c = config();
+                c.source.max_batch_bytes = budget;
+                let consumer = consumer_config(&c);
+                let mut runs = consumer.sizing.resolved_consumer_map();
+                runs.extend(consumer.librdkafka_overrides.clone());
+                for (key, want) in [
+                    ("fetch.max.bytes", "1048576"),
+                    ("message.max.bytes", "1048576"),
+                    ("queued.max.messages.kbytes", "16384"),
+                    ("fetch.queue.backoff.ms", "50"),
+                ] {
+                    assert_eq!(runs[key], want, "{budget} {key}");
+                }
+                let built = scalo::transport::KafkaTransport::receiver(&consumer).await;
+                assert!(built.is_ok(), "{budget}: {:?}", built.err());
+            }
         }
 
         /// `kafka.tls` in the file reaches the client config of both sides,
